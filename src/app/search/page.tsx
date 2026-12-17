@@ -7,6 +7,7 @@ import { Sparkles, Search, PlusCircle, X, CheckCircle2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { CATEGORIES } from '@/data/catalog';
 import { getSubstitutes, searchProductsSemantic } from '@/lib/aiEngine';
+import { glassCard, glassModal, glassPill, glassPrimaryBtn } from '@/lib/glassStyles';
 import { Product } from '@/types';
 import ProductCard from '@/components/ProductCard';
 
@@ -17,12 +18,11 @@ const Container = styled.div`
 `;
 
 const SearchBar = styled.form`
+  ${glassCard}
   display: flex;
   gap: 8px;
-  background: #ffffff;
-  border: 2px solid #1a43bf;
-  border-radius: 14px;
-  padding: 6px 8px 6px 14px;
+  border-radius: 16px;
+  padding: 8px 10px 8px 14px;
   margin-bottom: 16px;
 `;
 
@@ -34,22 +34,32 @@ const FilterRow = styled.div`
   margin-bottom: 18px;
 `;
 
-const FilterPill = styled.button<{ active?: boolean }>`
+const FilterPill = styled('button', {
+  shouldForwardProp: (prop) => prop !== '$active',
+})<{ $active?: boolean }>`
   white-space: nowrap;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid ${(p) => (p.active ? '#1A43BF' : '#CBD5E1')};
-  background: ${(p) => (p.active ? '#1A43BF' : '#FFFFFF')};
-  color: ${(p) => (p.active ? '#FFFFFF' : '#334155')};
+  backdrop-filter: blur(12px);
+  border: 1px solid ${(p) => (p.$active ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.85)')};
+  background: ${(p) =>
+    p.$active
+      ? 'linear-gradient(135deg, rgba(26, 67, 191, 0.9) 0%, rgba(37, 99, 235, 0.85) 100%)'
+      : 'rgba(255, 255, 255, 0.58)'};
+  color: ${(p) => (p.$active ? '#FFFFFF' : '#1E293B')};
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 `;
 
 const AiBanner = styled.div`
-  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-  border: 1px solid #93c5fd;
-  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.72) 0%, rgba(219, 234, 254, 0.65) 100%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 28px rgba(26, 67, 191, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
   padding: 16px 18px;
   margin-bottom: 20px;
   display: flex;
@@ -68,7 +78,8 @@ const Grid = styled.div`
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(10px);
   z-index: 200;
   display: flex;
   align-items: center;
@@ -77,12 +88,36 @@ const ModalOverlay = styled.div`
 `;
 
 const ModalBox = styled.div`
-  background: #ffffff;
-  border-radius: 18px;
+  ${glassModal}
+  border-radius: 24px;
   max-width: 480px;
   width: 100%;
   padding: 22px;
   position: relative;
+`;
+
+const BundleBtn = styled.button<{ $added?: boolean }>`
+  ${glassPrimaryBtn}
+  background: ${(p) =>
+    p.$added
+      ? 'linear-gradient(135deg, rgba(5, 150, 105, 0.92), rgba(16, 185, 129, 0.88))'
+      : undefined};
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+`;
+
+const EmptyCard = styled.div`
+  ${glassCard}
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
 `;
 
 function SearchContent() {
@@ -124,7 +159,7 @@ function SearchContent() {
         <h1 style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 900 }}>
           Cari &amp; Temukan Produk dengan AI
         </h1>
-        <p style={{ margin: 0, fontSize: 13.5, color: '#64748B' }}>
+        <p style={{ margin: 0, fontSize: 13.5, color: '#475569' }}>
           Ketik nama produk atau kebutuhan sehari-hari (misal: <strong>&ldquo;bahan sup ayam&rdquo;</strong>,{' '}
           <strong>&ldquo;camilan lembur&rdquo;</strong>, <strong>&ldquo;sarapan&rdquo;</strong>).
         </p>
@@ -136,21 +171,21 @@ function SearchContent() {
           markSearchMissionDone();
         }}
       >
-        <Search size={18} color="#64748B" style={{ alignSelf: 'center' }} />
+        <Search size={18} color="#475569" style={{ alignSelf: 'center' }} />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder='Cari "bahan sup ayam", "telur", "kopi", atau "vitamin"...'
-          style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14 }}
+          style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, background: 'transparent' }}
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
             style={{
-              background: '#F1F5F9',
-              border: 'none',
-              borderRadius: 8,
+              background: 'rgba(255,255,255,0.75)',
+              border: '1px solid rgba(203,213,225,0.7)',
+              borderRadius: 10,
               padding: '6px 10px',
               fontSize: 12,
               cursor: 'pointer',
@@ -165,7 +200,7 @@ function SearchContent() {
         {CATEGORIES.map((c) => (
           <FilterPill
             key={c.id}
-            active={category === c.id}
+            $active={category === c.id}
             onClick={() => setCategory(c.id)}
           >
             {c.label}
@@ -192,23 +227,7 @@ function SearchContent() {
               {result.bundleDescription}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleAddBundle}
-            style={{
-              background: bundleAdded ? '#059669' : '#1A43BF',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: 12,
-              padding: '10px 16px',
-              fontWeight: 800,
-              fontSize: 13,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-            }}
-          >
+          <BundleBtn type="button" onClick={handleAddBundle} $added={bundleAdded}>
             {bundleAdded ? (
               <>
                 <CheckCircle2 size={16} /> Paket Ditambahkan ke Keranjang
@@ -218,24 +237,16 @@ function SearchContent() {
                 <PlusCircle size={16} /> Tambah Semua yang Tersedia
               </>
             )}
-          </button>
+          </BundleBtn>
         </AiBanner>
       )}
 
       {result.matchedProducts.length === 0 ? (
-        <div
-          style={{
-            background: '#FFFFFF',
-            borderRadius: 16,
-            padding: 32,
-            textAlign: 'center',
-            border: '1px solid #E2E8F0',
-          }}
-        >
+        <EmptyCard>
           <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>
             Produk tidak ditemukan untuk &ldquo;{query}&rdquo;
           </div>
-          <div style={{ fontSize: 13.5, color: '#64748B', marginBottom: 14 }}>
+          <div style={{ fontSize: 13.5, color: '#475569', marginBottom: 14 }}>
             Coba kata kunci kebutuhan seperti &ldquo;bahan sup ayam&rdquo;, &ldquo;sarapan&rdquo;, atau &ldquo;lembur&rdquo;.
           </div>
           <button
@@ -245,10 +256,10 @@ function SearchContent() {
               setCategory('all');
             }}
             style={{
-              background: '#1A43BF',
+              background: 'rgba(26, 67, 191, 0.9)',
               color: '#FFFFFF',
-              border: 'none',
-              borderRadius: 10,
+              border: '1px solid rgba(255,255,255,0.4)',
+              borderRadius: 12,
               padding: '10px 16px',
               fontWeight: 700,
               cursor: 'pointer',
@@ -256,7 +267,7 @@ function SearchContent() {
           >
             Coba &ldquo;bahan sup ayam&rdquo;
           </button>
-        </div>
+        </EmptyCard>
       ) : (
         <Grid>
           {result.matchedProducts.map((product) => (
@@ -292,8 +303,8 @@ function SearchContent() {
                 position: 'absolute',
                 top: 14,
                 right: 14,
-                border: 'none',
-                background: '#F1F5F9',
+                border: '1px solid rgba(255,255,255,0.9)',
+                background: 'rgba(255,255,255,0.75)',
                 borderRadius: 999,
                 width: 30,
                 height: 30,
@@ -306,7 +317,7 @@ function SearchContent() {
               STOK HABIS • REKOMENDASI PENGGANTI AI
             </div>
             <h3 style={{ margin: '0 0 6px', fontSize: 18 }}>{subTarget.name}</h3>
-            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#64748B' }}>
+            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#475569' }}>
               Produk ini sedang habis di {subTarget.darkStore}. Pilih pengganti berikut agar masak tetap lancar:
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -314,8 +325,9 @@ function SearchContent() {
                 <div
                   key={product.id}
                   style={{
-                    border: '1px solid #CBD5E1',
-                    borderRadius: 12,
+                    background: 'rgba(255,255,255,0.68)',
+                    border: '1px solid rgba(255,255,255,0.9)',
+                    borderRadius: 14,
                     padding: 12,
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -328,7 +340,7 @@ function SearchContent() {
                     <div style={{ fontSize: 12, color: '#059669', marginTop: 2 }}>{reason}</div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: '#1A43BF', marginTop: 4 }}>
                       Rp{product.price.toLocaleString('id-ID')}{' '}
-                      <span style={{ fontSize: 11.5, color: '#64748B', fontWeight: 500 }}>
+                      <span style={{ fontSize: 11.5, color: '#475569', fontWeight: 500 }}>
                         ({priceDiff <= 0 ? `Lebih hemat Rp${Math.abs(priceDiff).toLocaleString('id-ID')}` : `+Rp${priceDiff.toLocaleString('id-ID')}`})
                       </span>
                     </div>
@@ -340,10 +352,10 @@ function SearchContent() {
                       setSubTarget(null);
                     }}
                     style={{
-                      background: '#1A43BF',
+                      background: 'rgba(26, 67, 191, 0.92)',
                       color: '#FFFFFF',
-                      border: 'none',
-                      borderRadius: 10,
+                      border: '1px solid rgba(255,255,255,0.4)',
+                      borderRadius: 12,
                       padding: '9px 14px',
                       fontWeight: 700,
                       fontSize: 12.5,

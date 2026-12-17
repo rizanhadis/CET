@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import styled from '@emotion/styled';
 import { User as UserIcon, Star, Shield, LogOut, Package, CheckCircle2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import { glassCard, glassModal } from '@/lib/glassStyles';
 
 const Container = styled.div`
   max-width: 1100px;
@@ -18,23 +19,36 @@ const Tabs = styled.div`
   flex-wrap: wrap;
 `;
 
-const TabBtn = styled.button<{ active?: boolean }>`
+const TabBtn = styled('button', {
+  shouldForwardProp: (prop) => prop !== '$active',
+})<{ $active?: boolean }>`
   padding: 9px 16px;
-  border-radius: 10px;
-  border: 1px solid ${(p) => (p.active ? '#1A43BF' : '#CBD5E1')};
-  background: ${(p) => (p.active ? '#1A43BF' : '#FFFFFF')};
-  color: ${(p) => (p.active ? '#FFFFFF' : '#334155')};
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  border: 1px solid ${(p) => (p.$active ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.85)')};
+  background: ${(p) =>
+    p.$active
+      ? 'linear-gradient(135deg, rgba(26, 67, 191, 0.92), rgba(37, 99, 235, 0.88))'
+      : 'rgba(255, 255, 255, 0.6)'};
+  color: ${(p) => (p.$active ? '#FFFFFF' : '#1E293B')};
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
 `;
 
 const Card = styled.div`
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  ${glassCard}
+  border-radius: 22px;
   padding: 18px;
   margin-bottom: 14px;
+`;
+
+const ReviewModalBox = styled.div`
+  ${glassModal}
+  border-radius: 24px;
+  padding: 22px;
+  max-width: 420px;
+  width: 100%;
 `;
 
 export default function AccountPage() {
@@ -76,7 +90,7 @@ export default function AccountPage() {
               width: 52,
               height: 52,
               borderRadius: 16,
-              background: '#EFF6FF',
+              background: 'rgba(239, 246, 255, 0.85)',
               color: '#1A43BF',
               display: 'flex',
               alignItems: 'center',
@@ -87,7 +101,7 @@ export default function AccountPage() {
           </div>
           <div>
             <h1 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>{user.name}</h1>
-            <div style={{ fontSize: 13, color: '#64748B' }}>
+            <div style={{ fontSize: 13, color: '#475569' }}>
               {user.isLoggedIn
                 ? `${user.email} • ${user.points.toLocaleString('id-ID')} Astro Poin • ${user.level}`
                 : 'Mode Tamu (Guest) — Masuk untuk akses penuh'}
@@ -100,10 +114,10 @@ export default function AccountPage() {
             type="button"
             onClick={logout}
             style={{
-              background: '#FEE2E2',
+              background: 'rgba(254, 226, 226, 0.85)',
               color: '#B91C1C',
-              border: 'none',
-              borderRadius: 10,
+              border: '1px solid rgba(252, 165, 165, 0.7)',
+              borderRadius: 12,
               padding: '9px 14px',
               fontWeight: 700,
               cursor: 'pointer',
@@ -119,10 +133,10 @@ export default function AccountPage() {
             type="button"
             onClick={() => setAuthModalOpen(true)}
             style={{
-              background: '#1A43BF',
+              background: 'rgba(26, 67, 191, 0.92)',
               color: '#FFFFFF',
               border: 'none',
-              borderRadius: 10,
+              borderRadius: 12,
               padding: '10px 16px',
               fontWeight: 800,
               cursor: 'pointer',
@@ -134,11 +148,11 @@ export default function AccountPage() {
       </Card>
 
       <Tabs>
-        <TabBtn active={tab === 'orders'} onClick={() => setTab('orders')}>
+        <TabBtn $active={tab === 'orders'} onClick={() => setTab('orders')}>
           <Package size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
           Riwayat Pesanan &amp; Ulasan
         </TabBtn>
-        <TabBtn active={tab === 'admin'} onClick={() => setTab('admin')}>
+        <TabBtn $active={tab === 'admin'} onClick={() => setTab('admin')}>
           <Shield size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
           Panel Admin / CS (Demo)
         </TabBtn>
@@ -151,11 +165,11 @@ export default function AccountPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
                 <div>
                   <span style={{ fontWeight: 900, fontSize: 15 }}>{o.id}</span>{' '}
-                  <span style={{ fontSize: 12.5, color: '#64748B' }}>• {o.createdAt}</span>
+                  <span style={{ fontSize: 12.5, color: '#475569' }}>• {o.createdAt}</span>
                 </div>
                 <span
                   style={{
-                    background: '#EFF6FF',
+                    background: 'rgba(239, 246, 255, 0.85)',
                     color: '#1A43BF',
                     fontSize: 12,
                     fontWeight: 800,
@@ -177,7 +191,7 @@ export default function AccountPage() {
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       padding: '8px 0',
-                      borderBottom: '1px solid #F1F5F9',
+                      borderBottom: '1px solid rgba(148, 163, 184, 0.22)',
                       gap: 10,
                     }}
                   >
@@ -199,10 +213,10 @@ export default function AccountPage() {
                           })
                         }
                         style={{
-                          background: '#FEF3C7',
+                          background: 'rgba(254, 243, 199, 0.85)',
                           color: '#92400E',
-                          border: '1px solid #FCD34D',
-                          borderRadius: 8,
+                          border: '1px solid rgba(252, 211, 77, 0.85)',
+                          borderRadius: 10,
                           padding: '5px 10px',
                           fontSize: 12,
                           fontWeight: 700,
@@ -227,7 +241,7 @@ export default function AccountPage() {
             <h2 style={{ margin: '0 0 10px', fontSize: 16, fontWeight: 800 }}>
               Manage Catalog &amp; Stock (Admin Gudang)
             </h2>
-            <p style={{ margin: '0 0 12px', fontSize: 13, color: '#64748B' }}>
+            <p style={{ margin: '0 0 12px', fontSize: 13, color: '#475569' }}>
               Ubah ketersediaan stok secara langsung untuk menguji fitur Pengganti Stok Habis AI.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10 }}>
@@ -235,8 +249,9 @@ export default function AccountPage() {
                 <div
                   key={p.id}
                   style={{
-                    border: '1px solid #E2E8F0',
-                    borderRadius: 10,
+                    background: 'rgba(255,255,255,0.62)',
+                    border: '1px solid rgba(255,255,255,0.9)',
+                    borderRadius: 12,
                     padding: 10,
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -254,10 +269,10 @@ export default function AccountPage() {
                     type="button"
                     onClick={() => toggleProductStock(p.id)}
                     style={{
-                      background: p.inStock ? '#FEE2E2' : '#ECFDF5',
+                      background: p.inStock ? 'rgba(254, 226, 226, 0.85)' : 'rgba(236, 253, 245, 0.85)',
                       color: p.inStock ? '#B91C1C' : '#047857',
                       border: 'none',
-                      borderRadius: 8,
+                      borderRadius: 9,
                       padding: '6px 10px',
                       fontSize: 11.5,
                       fontWeight: 700,
@@ -276,7 +291,7 @@ export default function AccountPage() {
               Antrean Kasus Refund (CS)
             </h2>
             {refundTickets.length === 0 ? (
-              <p style={{ margin: 0, fontSize: 13, color: '#64748B' }}>
+              <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
                 Belum ada pengajuan refund. Buat tiket di halaman Bantuan untuk mengelolanya di sini.
               </p>
             ) : (
@@ -290,7 +305,7 @@ export default function AccountPage() {
                     flexWrap: 'wrap',
                     gap: 10,
                     padding: '10px 0',
-                    borderBottom: '1px solid #F1F5F9',
+                    borderBottom: '1px solid rgba(148, 163, 184, 0.22)',
                   }}
                 >
                   <div style={{ fontSize: 13 }}>
@@ -301,10 +316,10 @@ export default function AccountPage() {
                       type="button"
                       onClick={() => updateRefundStatus(t.id, 'Disetujui CS')}
                       style={{
-                        background: '#EFF6FF',
+                        background: 'rgba(239, 246, 255, 0.85)',
                         color: '#1A43BF',
                         border: 'none',
-                        borderRadius: 8,
+                        borderRadius: 9,
                         padding: '6px 10px',
                         fontSize: 12,
                         fontWeight: 700,
@@ -317,10 +332,10 @@ export default function AccountPage() {
                       type="button"
                       onClick={() => updateRefundStatus(t.id, 'Dana Dikirim')}
                       style={{
-                        background: '#ECFDF5',
+                        background: 'rgba(236, 253, 245, 0.85)',
                         color: '#047857',
                         border: 'none',
-                        borderRadius: 8,
+                        borderRadius: 9,
                         padding: '6px 10px',
                         fontSize: 12,
                         fontWeight: 700,
@@ -342,7 +357,8 @@ export default function AccountPage() {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(15,23,42,0.5)',
+            background: 'rgba(15,23,42,0.42)',
+            backdropFilter: 'blur(10px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -351,12 +367,9 @@ export default function AccountPage() {
           }}
           onClick={() => setReviewTarget(null)}
         >
-          <div
-            style={{ background: '#FFF', borderRadius: 18, padding: 22, maxWidth: 420, width: '100%' }}
-            onClick={(e) => e.stopPropagation()}
-          >
+          <ReviewModalBox onClick={(e) => e.stopPropagation()}>
             <h3 style={{ margin: '0 0 6px' }}>Ulas {reviewTarget.name}</h3>
-            <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#64748B' }}>
+            <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#475569' }}>
               Dapatkan +50 Astro Poin dan lencana Reviewer Andal!
             </p>
             <form onSubmit={handleReviewSubmit}>
@@ -384,16 +397,16 @@ export default function AccountPage() {
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Bagaimana kesegaran dan kecepatan pengirimannya?"
                 required
-                style={{ width: '100%', padding: 10, borderRadius: 10, border: '1px solid #CBD5E1', marginBottom: 12 }}
+                style={{ width: '100%', padding: 10, borderRadius: 12, background: 'rgba(255,255,255,0.78)', border: '1px solid rgba(203, 213, 225, 0.85)', marginBottom: 12 }}
               />
               <button
                 type="submit"
                 style={{
                   width: '100%',
-                  background: '#1A43BF',
+                  background: 'rgba(26, 67, 191, 0.92)',
                   color: '#FFFFFF',
                   border: 'none',
-                  borderRadius: 10,
+                  borderRadius: 12,
                   padding: '11px 14px',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -402,7 +415,7 @@ export default function AccountPage() {
                 Kirim Ulasan &amp; Klaim +50 Poin
               </button>
             </form>
-          </div>
+          </ReviewModalBox>
         </div>
       )}
     </Container>

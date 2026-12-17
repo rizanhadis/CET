@@ -10,16 +10,16 @@ interface ProductThumbProps {
 }
 
 const CATEGORY_COLORS: Record<CategoryId, { bg: string; accent: string; emoji: string }> = {
-  sayur: { bg: '#ECFDF5', accent: '#10B981', emoji: '🥬' },
-  buah: { bg: '#FFFBEB', accent: '#F59E0B', emoji: '🥑' },
-  daging: { bg: '#FEF2F2', accent: '#EF4444', emoji: '🍗' },
-  telur: { bg: '#FEF9C3', accent: '#CA8A04', emoji: '🥚' },
-  'bahan-masak': { bg: '#FFF7ED', accent: '#EA580C', emoji: '🧄' },
-  'siap-saji': { bg: '#EFF6FF', accent: '#2563EB', emoji: '☕' },
-  camilan: { bg: '#FDF4FF', accent: '#C026D3', emoji: '🥔' },
-  fresh: { bg: '#F0FDF4', accent: '#16A34A', emoji: '🧈' },
-  kesehatan: { bg: '#ECFEFF', accent: '#0891B2', emoji: '💊' },
-  'rumah-tangga': { bg: '#F1F5F9', accent: '#475569', emoji: '🧴' },
+  sayur: { bg: 'rgba(236, 253, 245, 0.72)', accent: '#10B981', emoji: '🥬' },
+  buah: { bg: 'rgba(255, 251, 235, 0.72)', accent: '#F59E0B', emoji: '🥑' },
+  daging: { bg: 'rgba(254, 242, 242, 0.72)', accent: '#EF4444', emoji: '🍗' },
+  telur: { bg: 'rgba(254, 249, 195, 0.72)', accent: '#CA8A04', emoji: '🥚' },
+  'bahan-masak': { bg: 'rgba(255, 247, 237, 0.72)', accent: '#EA580C', emoji: '🧄' },
+  'siap-saji': { bg: 'rgba(239, 246, 255, 0.72)', accent: '#2563EB', emoji: '☕' },
+  camilan: { bg: 'rgba(253, 244, 255, 0.72)', accent: '#C026D3', emoji: '🥔' },
+  fresh: { bg: 'rgba(240, 253, 244, 0.72)', accent: '#16A34A', emoji: '🧈' },
+  kesehatan: { bg: 'rgba(236, 254, 255, 0.72)', accent: '#0891B2', emoji: '💊' },
+  'rumah-tangga': { bg: 'rgba(241, 245, 249, 0.72)', accent: '#475569', emoji: '🧴' },
 };
 
 const PRODUCT_EMOJI: Record<string, string> = {
@@ -57,9 +57,11 @@ export default function ProductThumb({ productId, category, size = 84 }: Product
       style={{
         width: '100%',
         height: size + 24,
-        borderRadius: 12,
-        background: `linear-gradient(135deg, ${palette.bg} 0%, #FFFFFF 100%)`,
-        border: `1px solid ${palette.accent}22`,
+        borderRadius: 14,
+        background: `linear-gradient(135deg, ${palette.bg} 0%, rgba(255, 255, 255, 0.55) 100%)`,
+        backdropFilter: 'blur(10px)',
+        border: '1px solid rgba(255, 255, 255, 0.85)',
+        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.9)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -71,7 +73,7 @@ export default function ProductThumb({ productId, category, size = 84 }: Product
         width={size}
         height={size}
         viewBox="0 0 80 80"
-        style={{ position: 'absolute', opacity: 0.14, right: -8, bottom: -8 }}
+        style={{ position: 'absolute', opacity: 0.16, right: -8, bottom: -8 }}
       >
         <circle cx="40" cy="40" r="36" fill={palette.accent} />
       </svg>

@@ -19,20 +19,26 @@ import { useApp } from '@/context/AppContext';
 import { SERVICE_AREAS } from '@/data/mockData';
 
 const Header = styled.header`
-  background: linear-gradient(135deg, #1a43bf 0%, #143496 100%);
+  background: rgba(23, 58, 168, 0.72);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
   color: #ffffff;
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 4px 20px rgba(20, 52, 150, 0.2);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
 `;
 
 const TopStrip = styled.div`
-  background: #ffd400;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65);
   color: #0f172a;
   font-size: 12px;
   font-weight: 700;
-  padding: 5px 16px;
+  padding: 6px 16px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -62,9 +68,11 @@ const BrandLink = styled(Link)`
 `;
 
 const AreaSelect = styled.select`
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.36);
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 12.5px;
@@ -81,10 +89,14 @@ const SearchForm = styled.form`
   min-width: 220px;
   display: flex;
   align-items: center;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 999px;
   padding: 4px 6px 4px 14px;
   gap: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
 `;
 
 const SearchInput = styled.input`
@@ -97,9 +109,9 @@ const SearchInput = styled.input`
 `;
 
 const SearchBtn = styled.button`
-  background: #1a43bf;
+  background: linear-gradient(135deg, rgba(26, 67, 191, 0.95) 0%, rgba(37, 99, 235, 0.9) 100%);
   color: #ffffff;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 999px;
   padding: 7px 14px;
   font-size: 12.5px;
@@ -116,19 +128,24 @@ const NavLinks = styled.nav`
   }
 `;
 
-const NavItem = styled(Link)<{ active?: boolean }>`
+const NavItem = styled(Link, {
+  shouldForwardProp: (prop) => prop !== '$active',
+})<{ $active?: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 7px 11px;
-  border-radius: 10px;
+  padding: 7px 12px;
+  border-radius: 999px;
   text-decoration: none;
   font-size: 13px;
   font-weight: 700;
-  color: ${(p) => (p.active ? '#0F172A' : '#FFFFFF')};
-  background: ${(p) => (p.active ? '#FFD400' : 'transparent')};
+  color: ${(p) => (p.$active ? '#0F172A' : '#FFFFFF')};
+  background: ${(p) => (p.$active ? 'rgba(255, 212, 0, 0.92)' : 'rgba(255, 255, 255, 0.08)')};
+  border: 1px solid ${(p) => (p.$active ? 'rgba(255, 255, 255, 0.8)' : 'rgba(255, 255, 255, 0.16)')};
+  backdrop-filter: blur(10px);
+  transition: background 0.15s ease;
   &:hover {
-    background: ${(p) => (p.active ? '#FFD400' : 'rgba(255,255,255,0.14)')};
+    background: ${(p) => (p.$active ? 'rgba(255, 212, 0, 0.98)' : 'rgba(255, 255, 255, 0.22)')};
   }
 `;
 
@@ -136,10 +153,13 @@ const CartBtn = styled(Link)`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #ffd400;
+  background: rgba(255, 212, 0, 0.92);
+  backdrop-filter: blur(12px);
   color: #0f172a;
-  padding: 8px 13px;
+  padding: 8px 14px;
   border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
   text-decoration: none;
   font-weight: 800;
   font-size: 13px;
@@ -147,21 +167,29 @@ const CartBtn = styled(Link)`
 
 const MobileBottomNav = styled.nav`
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #ffffff;
-  border-top: 1px solid #e2e8f0;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
   display: flex;
   justify-content: space-around;
-  padding: 6px 4px 10px;
+  padding: 8px 6px;
   z-index: 99;
   @media (min-width: 900px) {
     display: none;
   }
 `;
 
-const MobileNavItem = styled(Link)<{ active?: boolean }>`
+const MobileNavItem = styled(Link, {
+  shouldForwardProp: (prop) => prop !== '$active',
+})<{ $active?: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -169,7 +197,10 @@ const MobileNavItem = styled(Link)<{ active?: boolean }>`
   text-decoration: none;
   font-size: 10.5px;
   font-weight: 700;
-  color: ${(p) => (p.active ? '#1A43BF' : '#64748B')};
+  padding: 4px 8px;
+  border-radius: 14px;
+  background: ${(p) => (p.$active ? 'rgba(26, 67, 191, 0.12)' : 'transparent')};
+  color: ${(p) => (p.$active ? '#1A43BF' : '#475569')};
 `;
 
 export default function Navbar() {
@@ -189,27 +220,28 @@ export default function Navbar() {
     <>
       <Header>
         <TopStrip>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#1A43BF' }}>
             <Clock size={13} /> Pengiriman Kilat 15 Menit • Buka 24 Jam
           </span>
-          <span>•</span>
+          <span style={{ color: '#94A3B8' }}>•</span>
           <span>15.000+ Produk Segar &amp; Harian</span>
-          <span>•</span>
-          <span>Garansi Segar &amp; Refund Transparan</span>
+          <span style={{ color: '#94A3B8' }}>•</span>
+          <span style={{ color: '#047857' }}>Garansi Segar &amp; Refund Transparan</span>
         </TopStrip>
         <HeaderInner>
           <BrandLink href="/">
             <span
               style={{
-                background: '#FFD400',
+                background: 'rgba(255, 212, 0, 0.95)',
                 color: '#1A43BF',
                 width: 30,
                 height: 30,
-                borderRadius: 9,
+                borderRadius: 10,
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontWeight: 900,
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.8)',
               }}
             >
               A
@@ -233,7 +265,7 @@ export default function Navbar() {
           </div>
 
           <SearchForm onSubmit={handleSearch}>
-            <Search size={16} color="#64748B" />
+            <Search size={16} color="#475569" />
             <SearchInput
               placeholder='Cari kebutuhan, misal "bahan sup ayam"...'
               value={query}
@@ -243,20 +275,20 @@ export default function Navbar() {
           </SearchForm>
 
           <NavLinks>
-            <NavItem href="/search" active={pathname.startsWith('/search')}>
+            <NavItem href="/search" $active={pathname.startsWith('/search')}>
               Cari &amp; Kategori
             </NavItem>
-            <NavItem href="/tracking" active={pathname.startsWith('/tracking')}>
+            <NavItem href="/tracking" $active={pathname.startsWith('/tracking')}>
               <Truck size={14} /> Lacak
             </NavItem>
-            <NavItem href="/help" active={pathname.startsWith('/help')}>
+            <NavItem href="/help" $active={pathname.startsWith('/help')}>
               <MessageCircleQuestion size={14} /> Bantuan
             </NavItem>
-            <NavItem href="/rewards" active={pathname.startsWith('/rewards')}>
+            <NavItem href="/rewards" $active={pathname.startsWith('/rewards')}>
               <Award size={14} /> Rewards
             </NavItem>
             {user.isLoggedIn ? (
-              <NavItem href="/account" active={pathname.startsWith('/account')}>
+              <NavItem href="/account" $active={pathname.startsWith('/account')}>
                 <UserIcon size={14} /> {user.name.split(' ')[0]}
               </NavItem>
             ) : (
@@ -264,11 +296,12 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
                 style={{
-                  background: 'rgba(255,255,255,0.16)',
+                  background: 'rgba(255,255,255,0.18)',
+                  backdropFilter: 'blur(10px)',
                   color: '#FFFFFF',
-                  border: '1px solid rgba(255,255,255,0.35)',
-                  borderRadius: 10,
-                  padding: '7px 11px',
+                  border: '1px solid rgba(255,255,255,0.38)',
+                  borderRadius: 999,
+                  padding: '7px 12px',
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -287,22 +320,22 @@ export default function Navbar() {
       </Header>
 
       <MobileBottomNav>
-        <MobileNavItem href="/" active={pathname === '/'}>
+        <MobileNavItem href="/" $active={pathname === '/'}>
           <Home size={19} /> Beranda
         </MobileNavItem>
-        <MobileNavItem href="/search" active={pathname.startsWith('/search')}>
+        <MobileNavItem href="/search" $active={pathname.startsWith('/search')}>
           <Search size={19} /> Cari AI
         </MobileNavItem>
-        <MobileNavItem href="/cart" active={pathname.startsWith('/cart')}>
+        <MobileNavItem href="/cart" $active={pathname.startsWith('/cart')}>
           <ShoppingCart size={19} /> Keranjang ({totalItems})
         </MobileNavItem>
-        <MobileNavItem href="/tracking" active={pathname.startsWith('/tracking')}>
+        <MobileNavItem href="/tracking" $active={pathname.startsWith('/tracking')}>
           <Truck size={19} /> Lacak
         </MobileNavItem>
-        <MobileNavItem href="/rewards" active={pathname.startsWith('/rewards')}>
+        <MobileNavItem href="/rewards" $active={pathname.startsWith('/rewards')}>
           <Award size={19} /> Rewards
         </MobileNavItem>
-        <MobileNavItem href="/account" active={pathname.startsWith('/account')}>
+        <MobileNavItem href="/account" $active={pathname.startsWith('/account')}>
           <UserIcon size={19} /> Akun
         </MobileNavItem>
       </MobileBottomNav>

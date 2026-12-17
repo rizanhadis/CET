@@ -30,18 +30,22 @@ export default function TrackingMap({
   return (
     <div
       style={{
-        background: '#F8FAFC',
-        border: '1px solid #CBD5E1',
-        borderRadius: 16,
+        background: 'rgba(255, 255, 255, 0.52)',
+        backdropFilter: 'blur(20px)',
+        borderRadius: 20,
         overflow: 'hidden',
         position: 'relative',
       }}
     >
       <div
         style={{
-          padding: '10px 14px',
-          background: delayMode === 'delayed' ? '#FEF3C7' : '#EFF6FF',
-          borderBottom: '1px solid #E2E8F0',
+          padding: '11px 16px',
+          background:
+            delayMode === 'delayed'
+              ? 'rgba(254, 243, 199, 0.78)'
+              : 'rgba(239, 246, 255, 0.78)',
+          backdropFilter: 'blur(12px)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.7)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -60,19 +64,17 @@ export default function TrackingMap({
 
       <svg
         viewBox="0 0 600 240"
-        style={{ width: '100%', height: 'auto', display: 'block', background: '#EEF2F6' }}
+        style={{ width: '100%', height: 'auto', display: 'block', background: 'rgba(238, 242, 246, 0.65)' }}
       >
-        {/* City grid blocks */}
-        <rect x="20" y="20" width="110" height="65" rx="8" fill="#E2E8F0" />
-        <rect x="155" y="20" width="130" height="55" rx="8" fill="#E2E8F0" />
-        <rect x="315" y="20" width="120" height="45" rx="8" fill="#E2E8F0" />
-        <rect x="460" y="125" width="115" height="90" rx="8" fill="#E2E8F0" />
-        <rect x="220" y="140" width="190" height="80" rx="8" fill="#E2E8F0" />
+        <rect x="20" y="20" width="110" height="65" rx="10" fill="rgba(226, 232, 240, 0.8)" />
+        <rect x="155" y="20" width="130" height="55" rx="10" fill="rgba(226, 232, 240, 0.8)" />
+        <rect x="315" y="20" width="120" height="45" rx="10" fill="rgba(226, 232, 240, 0.8)" />
+        <rect x="460" y="125" width="115" height="90" rx="10" fill="rgba(226, 232, 240, 0.8)" />
+        <rect x="220" y="140" width="190" height="80" rx="10" fill="rgba(226, 232, 240, 0.8)" />
 
-        {/* Roads */}
         <path
           d="M 40 190 L 560 50"
-          stroke="#FFFFFF"
+          stroke="rgba(255, 255, 255, 0.9)"
           strokeWidth="18"
           strokeLinecap="round"
         />
@@ -84,7 +86,6 @@ export default function TrackingMap({
           strokeDasharray="10 6"
         />
 
-        {/* Dark Store Pin */}
         <g transform="translate(88, 175)">
           <circle r="14" fill="#1A43BF" />
           <text x="0" y="4" textAnchor="middle" fill="#FFD400" fontSize="13" fontWeight="bold">
@@ -96,7 +97,6 @@ export default function TrackingMap({
           </text>
         </g>
 
-        {/* Customer Pin */}
         <g transform="translate(510, 70)">
           <circle r="14" fill="#059669" />
           <text x="0" y="4" textAnchor="middle" fill="#FFFFFF" fontSize="13">
@@ -108,7 +108,6 @@ export default function TrackingMap({
           </text>
         </g>
 
-        {/* Courier Pin */}
         {status !== 'Dibatalkan' && (
           <g transform={`translate(${courier.cx}, ${courier.cy})`}>
             <circle r="20" fill="#FFD400" opacity="0.35" />

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { getSubstitutes } from '@/lib/aiEngine';
+import { glassCard, glassModal, glassPrimaryBtn } from '@/lib/glassStyles';
 import { PaymentMethod } from '@/types';
 
 const Container = styled.div`
@@ -37,9 +38,8 @@ const Layout = styled.div`
 `;
 
 const Card = styled.div`
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
+  ${glassCard}
+  border-radius: 22px;
   padding: 18px;
   margin-bottom: 16px;
 `;
@@ -47,7 +47,8 @@ const Card = styled.div`
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(10px);
   z-index: 250;
   display: flex;
   align-items: center;
@@ -56,12 +57,27 @@ const ModalOverlay = styled.div`
 `;
 
 const ModalBox = styled.div`
-  background: #ffffff;
-  border-radius: 20px;
+  ${glassModal}
+  border-radius: 24px;
   max-width: 420px;
   width: 100%;
   padding: 24px;
   text-align: center;
+`;
+
+const PayBtn = styled.button`
+  ${glassPrimaryBtn}
+  width: 100%;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-weight: 800;
+  font-size: 14.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 `;
 
 export default function CartPage() {
@@ -148,10 +164,11 @@ export default function CartPage() {
           type="button"
           onClick={simulateOutOfStockInCart}
           style={{
-            background: '#FFF7ED',
+            background: 'rgba(255, 247, 237, 0.8)',
+            backdropFilter: 'blur(10px)',
             color: '#C2410C',
-            border: '1px solid #FDBA74',
-            borderRadius: 10,
+            border: '1px solid rgba(253, 186, 116, 0.85)',
+            borderRadius: 12,
             padding: '7px 12px',
             fontSize: 12,
             fontWeight: 700,
@@ -164,19 +181,19 @@ export default function CartPage() {
 
       {detailedItems.length === 0 ? (
         <Card style={{ textAlign: 'center', padding: 40 }}>
-          <ShoppingBag size={40} color="#94A3B8" style={{ marginBottom: 10 }} />
+          <ShoppingBag size={40} color="#64748B" style={{ marginBottom: 10 }} />
           <div style={{ fontSize: 17, fontWeight: 800, marginBottom: 6 }}>Keranjang Anda masih kosong</div>
-          <p style={{ margin: '0 0 16px', fontSize: 13.5, color: '#64748B' }}>
+          <p style={{ margin: '0 0 16px', fontSize: 13.5, color: '#475569' }}>
             Mulai cari bahan masak segar atau camilan lembur dengan AI Search.
           </p>
           <Link
             href="/search?q=bahan+sup+ayam"
             style={{
               display: 'inline-block',
-              background: '#1A43BF',
+              background: 'rgba(26, 67, 191, 0.92)',
               color: '#FFFFFF',
               padding: '11px 18px',
-              borderRadius: 12,
+              borderRadius: 14,
               textDecoration: 'none',
               fontWeight: 800,
               fontSize: 13.5,
@@ -195,10 +212,10 @@ export default function CartPage() {
               {!selectedArea.covered && (
                 <div
                   style={{
-                    background: '#FEE2E2',
+                    background: 'rgba(254, 226, 226, 0.85)',
                     color: '#B91C1C',
                     padding: 10,
-                    borderRadius: 10,
+                    borderRadius: 12,
                     fontSize: 12.5,
                     fontWeight: 700,
                     marginBottom: 10,
@@ -214,22 +231,23 @@ export default function CartPage() {
                 style={{
                   width: '100%',
                   padding: 10,
-                  borderRadius: 10,
-                  border: '1px solid #CBD5E1',
+                  borderRadius: 12,
+                  background: 'rgba(255,255,255,0.75)',
+                  border: '1px solid rgba(203, 213, 225, 0.85)',
                   fontSize: 13.5,
                 }}
               />
             </Card>
 
             {outOfStockItems.length > 0 && (
-              <Card style={{ borderColor: '#FDBA74', background: '#FFF7ED' }}>
+              <Card style={{ borderColor: 'rgba(253, 186, 116, 0.9)', background: 'rgba(255, 247, 237, 0.72)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#C2410C', marginBottom: 10 }}>
                   <AlertTriangle size={17} /> Ada Produk Stok Habis — Pilih Pengganti AI
                 </div>
                 {outOfStockItems.map(({ product }) => {
                   const subs = getSubstitutes(product, products);
                   return (
-                    <div key={product.id} style={{ background: '#FFFFFF', borderRadius: 12, padding: 12, marginBottom: 8 }}>
+                    <div key={product.id} style={{ background: 'rgba(255,255,255,0.82)', borderRadius: 14, padding: 12, marginBottom: 8 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                         <span style={{ fontWeight: 800, fontSize: 13.5, color: '#B91C1C' }}>
                           {product.name} (Habis)
@@ -237,7 +255,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => updateCartQty(product.id, 0)}
-                          style={{ border: 'none', background: 'transparent', color: '#64748B', fontSize: 12, cursor: 'pointer' }}
+                          style={{ border: 'none', background: 'transparent', color: '#475569', fontSize: 12, cursor: 'pointer' }}
                         >
                           Hapus
                         </button>
@@ -249,10 +267,10 @@ export default function CartPage() {
                             type="button"
                             onClick={() => swapCartItem(product.id, sub.id)}
                             style={{
-                              background: '#EFF6FF',
-                              border: '1px solid #93C5FD',
+                              background: 'rgba(239, 246, 255, 0.88)',
+                              border: '1px solid rgba(147, 197, 253, 0.9)',
                               color: '#1E3A8A',
-                              borderRadius: 9,
+                              borderRadius: 10,
                               padding: '7px 11px',
                               fontSize: 12,
                               fontWeight: 700,
@@ -285,12 +303,12 @@ export default function CartPage() {
                     alignItems: 'center',
                     gap: 12,
                     padding: '10px 0',
-                    borderBottom: '1px solid #F1F5F9',
+                    borderBottom: '1px solid rgba(148, 163, 184, 0.25)',
                   }}
                 >
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 14 }}>{product.name}</div>
-                    <div style={{ fontSize: 12, color: '#64748B' }}>
+                    <div style={{ fontSize: 12, color: '#475569' }}>
                       {product.unit} • Rp{product.price.toLocaleString('id-ID')}
                     </div>
                   </div>
@@ -301,9 +319,9 @@ export default function CartPage() {
                       style={{
                         width: 28,
                         height: 28,
-                        borderRadius: 8,
-                        border: '1px solid #CBD5E1',
-                        background: '#FFF',
+                        borderRadius: 9,
+                        border: '1px solid rgba(203, 213, 225, 0.9)',
+                        background: 'rgba(255,255,255,0.8)',
                         cursor: 'pointer',
                       }}
                     >
@@ -318,9 +336,9 @@ export default function CartPage() {
                       style={{
                         width: 28,
                         height: 28,
-                        borderRadius: 8,
+                        borderRadius: 9,
                         border: 'none',
-                        background: '#1A43BF',
+                        background: 'rgba(26, 67, 191, 0.92)',
                         color: '#FFF',
                         cursor: 'pointer',
                       }}
@@ -346,9 +364,9 @@ export default function CartPage() {
                       <label
                         key={v.id}
                         style={{
-                          border: `1px solid ${active ? '#1A43BF' : '#E2E8F0'}`,
-                          background: active ? '#EFF6FF' : '#FFFFFF',
-                          borderRadius: 10,
+                          border: `1px solid ${active ? '#1A43BF' : 'rgba(255,255,255,0.85)'}`,
+                          background: active ? 'rgba(239, 246, 255, 0.8)' : 'rgba(255,255,255,0.55)',
+                          borderRadius: 12,
                           padding: 10,
                           cursor: eligible ? 'pointer' : 'not-allowed',
                           opacity: eligible ? 1 : 0.55,
@@ -366,7 +384,7 @@ export default function CartPage() {
                         />
                         <div style={{ fontSize: 12.5 }}>
                           <div style={{ fontWeight: 800 }}>{v.title}</div>
-                          <div style={{ color: '#64748B', fontSize: 11.5 }}>{v.categoryRule}</div>
+                          <div style={{ color: '#475569', fontSize: 11.5 }}>{v.categoryRule}</div>
                         </div>
                       </label>
                     );
@@ -379,9 +397,9 @@ export default function CartPage() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    background: '#FEFCE8',
-                    border: '1px solid #FDE047',
-                    borderRadius: 10,
+                    background: 'rgba(254, 252, 232, 0.82)',
+                    border: '1px solid rgba(253, 224, 71, 0.85)',
+                    borderRadius: 12,
                     padding: 10,
                     fontSize: 13,
                     fontWeight: 700,
@@ -408,9 +426,9 @@ export default function CartPage() {
                     onClick={() => setPaymentMethod(m)}
                     style={{
                       padding: '10px 8px',
-                      borderRadius: 10,
-                      border: `2px solid ${paymentMethod === m ? '#1A43BF' : '#E2E8F0'}`,
-                      background: paymentMethod === m ? '#EFF6FF' : '#FFFFFF',
+                      borderRadius: 12,
+                      border: `2px solid ${paymentMethod === m ? '#1A43BF' : 'rgba(255,255,255,0.85)'}`,
+                      background: paymentMethod === m ? 'rgba(239, 246, 255, 0.85)' : 'rgba(255,255,255,0.6)',
                       fontWeight: 700,
                       fontSize: 12.5,
                       cursor: 'pointer',
@@ -446,7 +464,7 @@ export default function CartPage() {
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    borderTop: '1px solid #E2E8F0',
+                    borderTop: '1px solid rgba(148, 163, 184, 0.35)',
                     paddingTop: 10,
                     fontWeight: 900,
                     fontSize: 16,
@@ -458,32 +476,20 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <button
+              <PayBtn
                 type="button"
                 onClick={handleCheckoutClick}
                 disabled={!selectedArea.covered || outOfStockItems.length > 0 || inStockItems.length === 0}
                 style={{
-                  width: '100%',
-                  background:
+                  opacity:
                     !selectedArea.covered || outOfStockItems.length > 0 || inStockItems.length === 0
-                      ? '#94A3B8'
-                      : '#1A43BF',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: 12,
-                  padding: '13px 16px',
-                  fontWeight: 800,
-                  fontSize: 14.5,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
+                      ? 0.55
+                      : 1,
                 }}
               >
                 <CreditCard size={18} />
                 {user.isLoggedIn ? `Bayar Sekarang (${paymentMethod})` : 'Masuk untuk Checkout'}
-              </button>
+              </PayBtn>
             </Card>
           </div>
         </Layout>
@@ -498,17 +504,17 @@ export default function CartPage() {
             <h3 style={{ margin: '0 0 8px', fontSize: 20 }}>
               Total: Rp{total.toLocaleString('id-ID')}
             </h3>
-            <p style={{ margin: '0 0 16px', fontSize: 13, color: '#64748B' }}>
+            <p style={{ margin: '0 0 16px', fontSize: 13, color: '#475569' }}>
               Konfirmasi pembayaran untuk mengirim pesanan ke {selectedArea.darkStore}.
             </p>
 
             {paymentError && (
               <div
                 style={{
-                  background: '#FEE2E2',
+                  background: 'rgba(254, 226, 226, 0.85)',
                   color: '#B91C1C',
                   padding: 10,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   fontSize: 12.5,
                   fontWeight: 700,
                   marginBottom: 14,
@@ -527,10 +533,10 @@ export default function CartPage() {
                 type="button"
                 onClick={confirmPayment}
                 style={{
-                  background: '#059669',
+                  background: 'linear-gradient(135deg, #059669, #10B981)',
                   color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: 12,
+                  border: '1px solid rgba(255,255,255,0.4)',
+                  borderRadius: 14,
                   padding: '12px 16px',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -550,10 +556,10 @@ export default function CartPage() {
                   )
                 }
                 style={{
-                  background: '#F1F5F9',
+                  background: 'rgba(241, 245, 249, 0.85)',
                   color: '#475569',
-                  border: 'none',
-                  borderRadius: 12,
+                  border: '1px solid rgba(203,213,225,0.8)',
+                  borderRadius: 14,
                   padding: '10px 16px',
                   fontWeight: 700,
                   fontSize: 12.5,

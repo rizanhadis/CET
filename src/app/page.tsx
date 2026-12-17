@@ -20,6 +20,7 @@ import {
 import { useApp } from '@/context/AppContext';
 import { CATEGORIES } from '@/data/catalog';
 import { SERVICE_AREAS } from '@/data/mockData';
+import { glassCard, glassCardHover, glassHero, glassPill } from '@/lib/glassStyles';
 import ProductCard from '@/components/ProductCard';
 
 const Container = styled.div`
@@ -29,8 +30,8 @@ const Container = styled.div`
 `;
 
 const Hero = styled.section`
-  background: linear-gradient(135deg, #1a43bf 0%, #2563eb 65%, #1e40af 100%);
-  border-radius: 24px;
+  ${glassHero}
+  border-radius: 28px;
   padding: 28px;
   color: #ffffff;
   display: grid;
@@ -45,38 +46,47 @@ const Hero = styled.section`
 `;
 
 const HeroSearch = styled.form`
-  background: #ffffff;
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
   padding: 6px;
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 16px;
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+  box-shadow:
+    0 14px 30px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
 `;
 
 const Chip = styled.button`
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.15s ease;
   &:hover {
-    background: #ffd400;
+    background: rgba(255, 212, 0, 0.95);
     color: #0f172a;
-    border-color: #ffd400;
+    border-color: rgba(255, 255, 255, 0.85);
   }
 `;
 
 const CoverageCard = styled.div`
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 22px;
   padding: 18px;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 `;
 
 const FeatureGrid = styled.div`
@@ -87,19 +97,14 @@ const FeatureGrid = styled.div`
 `;
 
 const FeatureTile = styled(Link)`
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  ${glassCard}
+  ${glassCardHover}
+  border-radius: 20px;
   padding: 16px;
   text-decoration: none;
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-  &:hover {
-    border-color: #1a43bf;
-    transform: translateY(-2px);
-  }
 `;
 
 const CategoryStrip = styled.div`
@@ -111,19 +116,19 @@ const CategoryStrip = styled.div`
 `;
 
 const CatPill = styled(Link)`
+  ${glassPill}
   white-space: nowrap;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 10px 14px;
+  border-radius: 999px;
+  padding: 10px 16px;
   text-decoration: none;
   font-size: 13px;
   font-weight: 700;
   color: #1e293b;
+  transition: all 0.15s ease;
   &:hover {
-    border-color: #1a43bf;
+    border-color: rgba(26, 67, 191, 0.45);
     color: #1a43bf;
-    background: #eff6ff;
+    background: rgba(255, 255, 255, 0.85);
   }
 `;
 
@@ -156,11 +161,12 @@ export default function HomePage() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             <span
               style={{
-                background: '#FFD400',
+                background: 'rgba(255, 212, 0, 0.92)',
                 color: '#0F172A',
+                border: '1px solid rgba(255,255,255,0.8)',
                 fontSize: 12,
                 fontWeight: 800,
-                padding: '5px 11px',
+                padding: '5px 12px',
                 borderRadius: 999,
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -171,12 +177,13 @@ export default function HomePage() {
             </span>
             <span
               style={{
-                background: 'rgba(16, 185, 129, 0.2)',
-                border: '1px solid rgba(16, 185, 129, 0.5)',
+                background: 'rgba(16, 185, 129, 0.25)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(167, 243, 208, 0.55)',
                 color: '#ECFDF5',
                 fontSize: 12,
                 fontWeight: 700,
-                padding: '5px 11px',
+                padding: '5px 12px',
                 borderRadius: 999,
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -190,12 +197,12 @@ export default function HomePage() {
           <h1 style={{ margin: '0 0 10px', fontSize: 30, fontWeight: 900, lineHeight: 1.18 }}>
             Kebutuhan Harian &amp; Bahan Masak Segar Tiba dalam 15 Menit
           </h1>
-          <p style={{ margin: 0, fontSize: 14.5, color: '#DBEAFE', lineHeight: 1.55 }}>
+          <p style={{ margin: 0, fontSize: 14.5, color: '#E0F2FE', lineHeight: 1.55 }}>
             Cukup ketik kebutuhan Anda seperti <strong>&ldquo;bahan sup ayam&rdquo;</strong> — AI Astro langsung menyiapkan daftar produk, pelengkap, dan pengganti otomatis jika stok habis.
           </p>
 
           <HeroSearch onSubmit={handleHeroSearch}>
-            <Search size={18} color="#64748B" style={{ marginLeft: 8 }} />
+            <Search size={18} color="#475569" style={{ marginLeft: 8 }} />
             <input
               value={heroQuery}
               onChange={(e) => setHeroQuery(e.target.value)}
@@ -206,15 +213,16 @@ export default function HomePage() {
                 outline: 'none',
                 fontSize: 14,
                 color: '#0F172A',
+                background: 'transparent',
               }}
             />
             <button
               type="submit"
               style={{
-                background: '#1A43BF',
+                background: 'linear-gradient(135deg, #1A43BF 0%, #2563EB 100%)',
                 color: '#FFFFFF',
-                border: 'none',
-                borderRadius: 10,
+                border: '1px solid rgba(255,255,255,0.4)',
+                borderRadius: 12,
                 padding: '10px 16px',
                 fontWeight: 800,
                 fontSize: 13,
@@ -226,7 +234,7 @@ export default function HomePage() {
           </HeroSearch>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12, alignItems: 'center' }}>
-            <span style={{ fontSize: 12, color: '#BFDBFE', fontWeight: 600 }}>Coba cepat:</span>
+            <span style={{ fontSize: 12, color: '#E0F2FE', fontWeight: 600 }}>Coba cepat:</span>
             <Chip type="button" onClick={() => quickTry('bahan sup ayam')}>
               🍲 bahan sup ayam
             </Chip>
@@ -252,8 +260,9 @@ export default function HomePage() {
             style={{
               width: '100%',
               padding: '10px 12px',
-              borderRadius: 10,
-              border: 'none',
+              borderRadius: 12,
+              background: 'rgba(255,255,255,0.88)',
+              border: '1px solid rgba(255,255,255,0.95)',
               fontSize: 13.5,
               fontWeight: 700,
               color: '#0F172A',
@@ -270,9 +279,9 @@ export default function HomePage() {
           {selectedArea.covered ? (
             <div
               style={{
-                background: 'rgba(16, 185, 129, 0.2)',
-                border: '1px solid rgba(110, 231, 183, 0.5)',
-                borderRadius: 12,
+                background: 'rgba(16, 185, 129, 0.24)',
+                border: '1px solid rgba(167, 243, 208, 0.55)',
+                borderRadius: 14,
                 padding: 12,
                 fontSize: 13,
               }}
@@ -288,9 +297,9 @@ export default function HomePage() {
           ) : (
             <div
               style={{
-                background: 'rgba(239, 68, 68, 0.22)',
-                border: '1px solid rgba(252, 165, 165, 0.5)',
-                borderRadius: 12,
+                background: 'rgba(239, 68, 68, 0.28)',
+                border: '1px solid rgba(254, 202, 202, 0.55)',
+                borderRadius: 14,
                 padding: 12,
                 fontSize: 13,
               }}
@@ -311,10 +320,10 @@ export default function HomePage() {
               style={{
                 marginTop: 12,
                 width: '100%',
-                background: '#FFD400',
+                background: 'rgba(255, 212, 0, 0.94)',
                 color: '#0F172A',
-                border: 'none',
-                borderRadius: 10,
+                border: '1px solid rgba(255,255,255,0.85)',
+                borderRadius: 12,
                 padding: '10px 14px',
                 fontWeight: 800,
                 fontSize: 13,
@@ -329,56 +338,56 @@ export default function HomePage() {
 
       <FeatureGrid>
         <FeatureTile href="/search?q=bahan+sup+ayam">
-          <div style={{ background: '#EFF6FF', padding: 10, borderRadius: 12, color: '#1A43BF' }}>
+          <div style={{ background: 'rgba(239, 246, 255, 0.85)', padding: 10, borderRadius: 14, color: '#1A43BF' }}>
             <Sparkles size={20} />
           </div>
           <div>
             <div style={{ fontWeight: 800, fontSize: 14, color: '#0F172A' }}>
               Fitur 1: Cari &amp; Temukan Produk
             </div>
-            <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>
+            <div style={{ fontSize: 12.5, color: '#475569', marginTop: 3 }}>
               Pencarian semantik AI, rekomendasi pelengkap, dan pengganti stok habis.
             </div>
           </div>
         </FeatureTile>
 
         <FeatureTile href="/tracking">
-          <div style={{ background: '#ECFDF5', padding: 10, borderRadius: 12, color: '#059669' }}>
+          <div style={{ background: 'rgba(236, 253, 245, 0.85)', padding: 10, borderRadius: 14, color: '#059669' }}>
             <Truck size={20} />
           </div>
           <div>
             <div style={{ fontWeight: 800, fontSize: 14, color: '#0F172A' }}>
               Fitur 2: Pantau Pesanan Langsung
             </div>
-            <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>
+            <div style={{ fontSize: 12.5, color: '#475569', marginTop: 3 }}>
               Peta GPS kurir real-time + Predictive AI ETA &amp; opsi jika terlambat.
             </div>
           </div>
         </FeatureTile>
 
         <FeatureTile href="/help">
-          <div style={{ background: '#FEF3C7', padding: 10, borderRadius: 12, color: '#D97706' }}>
+          <div style={{ background: 'rgba(254, 243, 199, 0.85)', padding: 10, borderRadius: 14, color: '#D97706' }}>
             <MessageSquareHeart size={20} />
           </div>
           <div>
             <div style={{ fontWeight: 800, fontSize: 14, color: '#0F172A' }}>
               Fitur 3: Selesaikan Keluhan via Chat
             </div>
-            <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>
+            <div style={{ fontSize: 12.5, color: '#475569', marginTop: 3 }}>
               AI Chatbot 24 jam + ajukan refund ke Rekening Bank, QRIS, atau Saldo.
             </div>
           </div>
         </FeatureTile>
 
         <FeatureTile href="/rewards">
-          <div style={{ background: '#FDF4FF', padding: 10, borderRadius: 12, color: '#9333EA' }}>
+          <div style={{ background: 'rgba(253, 244, 255, 0.85)', padding: 10, borderRadius: 14, color: '#9333EA' }}>
             <Award size={20} />
           </div>
           <div>
             <div style={{ fontWeight: 800, fontSize: 14, color: '#0F172A' }}>
               Fitur 4: Misi &amp; Poin Rewards
             </div>
-            <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>
+            <div style={{ fontSize: 12.5, color: '#475569', marginTop: 3 }}>
               Selesaikan misi AI, kumpulkan poin transparan, dan tukar voucher.
             </div>
           </div>
@@ -413,7 +422,7 @@ export default function HomePage() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>Spesial &amp; Segar Hari Ini</h2>
-        <span style={{ fontSize: 12.5, color: '#64748B' }}>
+        <span style={{ fontSize: 12.5, color: '#475569' }}>
           Gudang aktif: <strong>{selectedArea.darkStore}</strong>
         </span>
       </div>

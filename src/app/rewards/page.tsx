@@ -5,6 +5,7 @@ import Link from 'next/link';
 import styled from '@emotion/styled';
 import { Award, Sparkles, CheckCircle2, Ticket, ArrowRight } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import { glassCard, glassCardHover, glassHero } from '@/lib/glassStyles';
 
 const Container = styled.div`
   max-width: 1120px;
@@ -13,9 +14,9 @@ const Container = styled.div`
 `;
 
 const HeroBanner = styled.div`
-  background: linear-gradient(135deg, #1a43bf 0%, #4338ca 100%);
+  ${glassHero}
   color: #ffffff;
-  border-radius: 20px;
+  border-radius: 24px;
   padding: 24px;
   display: flex;
   justify-content: space-between;
@@ -33,9 +34,9 @@ const Grid = styled.div`
 `;
 
 const Card = styled.div`
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  ${glassCard}
+  ${glassCardHover}
+  border-radius: 20px;
   padding: 16px;
 `;
 
@@ -71,7 +72,7 @@ export default function RewardsPage() {
     <Container>
       <HeroBanner>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#FFD400', color: '#0F172A', padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 800, marginBottom: 8 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(255, 212, 0, 0.94)', color: '#0F172A', padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 800, marginBottom: 8 }}>
             <Award size={14} /> Astro Gamification &amp; Rewards
           </div>
           <h1 style={{ margin: '0 0 6px', fontSize: 26, fontWeight: 900 }}>
@@ -89,10 +90,10 @@ export default function RewardsPage() {
             type="button"
             onClick={() => setAuthModalOpen(true)}
             style={{
-              background: '#FFD400',
+              background: 'rgba(255, 212, 0, 0.95)',
               color: '#0F172A',
-              border: 'none',
-              borderRadius: 12,
+              border: '1px solid rgba(255,255,255,0.85)',
+              borderRadius: 14,
               padding: '12px 18px',
               fontWeight: 800,
               cursor: 'pointer',
@@ -106,11 +107,12 @@ export default function RewardsPage() {
       {notice && (
         <div
           style={{
-            background: '#ECFDF5',
+            background: 'rgba(236, 253, 245, 0.85)',
+            backdropFilter: 'blur(12px)',
             border: '1px solid #6EE7B7',
             color: '#047857',
             padding: '12px 16px',
-            borderRadius: 12,
+            borderRadius: 14,
             fontWeight: 700,
             fontSize: 13.5,
             marginBottom: 18,
@@ -133,11 +135,11 @@ export default function RewardsPage() {
                 {m.aiTag}
               </div>
               <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>{m.title}</div>
-              <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#64748B', lineHeight: 1.45 }}>
+              <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#475569', lineHeight: 1.45 }}>
                 {m.description}
               </p>
 
-              <div style={{ background: '#F1F5F9', height: 8, borderRadius: 999, overflow: 'hidden', marginBottom: 6 }}>
+              <div style={{ background: 'rgba(226, 232, 240, 0.7)', height: 8, borderRadius: 999, overflow: 'hidden', marginBottom: 6 }}>
                 <div style={{ width: `${pct}%`, height: '100%', background: m.claimed ? '#059669' : '#1A43BF' }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 12 }}>
@@ -158,10 +160,10 @@ export default function RewardsPage() {
                   }}
                   style={{
                     width: '100%',
-                    background: '#059669',
+                    background: 'linear-gradient(135deg, #059669, #10B981)',
                     color: '#FFFFFF',
                     border: 'none',
-                    borderRadius: 10,
+                    borderRadius: 12,
                     padding: '9px 12px',
                     fontWeight: 800,
                     cursor: 'pointer',
@@ -195,12 +197,12 @@ export default function RewardsPage() {
       </h2>
       <Grid>
         {vouchers.map((v) => (
-          <Card key={v.id} style={{ borderColor: v.unlocked ? '#BFDBFE' : '#E2E8F0' }}>
+          <Card key={v.id}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <span style={{ background: '#EFF6FF', color: '#1A43BF', fontSize: 11.5, fontWeight: 800, padding: '3px 8px', borderRadius: 6 }}>
+              <span style={{ background: 'rgba(239, 246, 255, 0.85)', color: '#1A43BF', fontSize: 11.5, fontWeight: 800, padding: '3px 8px', borderRadius: 8 }}>
                 {v.code}
               </span>
-              <span style={{ fontSize: 11.5, color: '#64748B' }}>s.d. {v.expiryDate}</span>
+              <span style={{ fontSize: 11.5, color: '#475569' }}>s.d. {v.expiryDate}</span>
             </div>
             <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>{v.title}</div>
             <div style={{ fontSize: 12.5, color: '#475569', marginBottom: 12 }}>{v.categoryRule}</div>
@@ -210,10 +212,10 @@ export default function RewardsPage() {
                 onClick={() => setActiveVoucherId(v.id)}
                 style={{
                   display: 'inline-block',
-                  background: '#1A43BF',
+                  background: 'rgba(26, 67, 191, 0.92)',
                   color: '#FFFFFF',
                   padding: '8px 14px',
-                  borderRadius: 9,
+                  borderRadius: 10,
                   textDecoration: 'none',
                   fontSize: 12.5,
                   fontWeight: 700,
@@ -226,10 +228,10 @@ export default function RewardsPage() {
                 type="button"
                 onClick={() => handleRedeem(v.id, v.title)}
                 style={{
-                  background: '#FFD400',
+                  background: 'rgba(255, 212, 0, 0.94)',
                   color: '#0F172A',
-                  border: 'none',
-                  borderRadius: 9,
+                  border: '1px solid rgba(255,255,255,0.85)',
+                  borderRadius: 10,
                   padding: '8px 14px',
                   fontSize: 12.5,
                   fontWeight: 800,
@@ -246,10 +248,10 @@ export default function RewardsPage() {
       <h2 style={{ fontSize: 19, fontWeight: 800, marginBottom: 12 }}>Lencana (Badges)</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
         {badges.map((b) => (
-          <Card key={b.id} style={{ opacity: b.unlocked ? 1 : 0.5, textAlign: 'center' }}>
+          <Card key={b.id} style={{ opacity: b.unlocked ? 1 : 0.55, textAlign: 'center' }}>
             <div style={{ fontSize: 30, marginBottom: 6 }}>{b.icon}</div>
             <div style={{ fontWeight: 800, fontSize: 14 }}>{b.name}</div>
-            <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>{b.description}</div>
+            <div style={{ fontSize: 12, color: '#475569', marginTop: 3 }}>{b.description}</div>
           </Card>
         ))}
       </div>

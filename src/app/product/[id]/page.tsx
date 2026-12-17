@@ -7,6 +7,7 @@ import styled from '@emotion/styled';
 import { ArrowLeft, Sparkles, Star, ShieldCheck, AlertTriangle, Plus } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { getSubstitutes } from '@/lib/aiEngine';
+import { glassCard, glassPrimaryBtn } from '@/lib/glassStyles';
 import ProductThumb from '@/components/ProductThumb';
 import ProductCard from '@/components/ProductCard';
 
@@ -17,9 +18,8 @@ const Container = styled.div`
 `;
 
 const DetailCard = styled.div`
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
+  ${glassCard}
+  border-radius: 24px;
   padding: 24px;
   display: grid;
   grid-template-columns: 1fr;
@@ -28,6 +28,25 @@ const DetailCard = styled.div`
   @media (min-width: 768px) {
     grid-template-columns: 320px 1fr;
   }
+`;
+
+const ReviewCard = styled.section`
+  ${glassCard}
+  border-radius: 22px;
+  padding: 20px;
+`;
+
+const AddBtn = styled.button`
+  ${glassPrimaryBtn}
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 13px 22px;
+  font-weight: 800;
+  font-size: 14.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 `;
 
 export default function ProductDetailPage() {
@@ -40,12 +59,12 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <Container>
-        <div style={{ background: '#FFF', padding: 32, borderRadius: 16, textAlign: 'center' }}>
+        <ReviewCard style={{ textAlign: 'center', padding: 32 }}>
           <h2>Produk tidak ditemukan</h2>
           <Link href="/search" style={{ color: '#1A43BF', fontWeight: 700 }}>
             Kembali ke Pencarian
           </Link>
-        </div>
+        </ReviewCard>
       </Container>
     );
   }
@@ -78,7 +97,7 @@ export default function ProductDetailPage() {
       <DetailCard>
         <div>
           <ProductThumb productId={product.id} category={product.category} size={140} />
-          <div style={{ marginTop: 12, fontSize: 12.5, color: '#64748B', textAlign: 'center' }}>
+          <div style={{ marginTop: 12, fontSize: 12.5, color: '#475569', textAlign: 'center' }}>
             Gudang: <strong>{product.darkStore}</strong>
           </div>
         </div>
@@ -87,7 +106,8 @@ export default function ProductDetailPage() {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
             <span
               style={{
-                background: '#EFF6FF',
+                background: 'rgba(239, 246, 255, 0.85)',
+                border: '1px solid rgba(255,255,255,0.9)',
                 color: '#1A43BF',
                 padding: '4px 10px',
                 borderRadius: 999,
@@ -99,7 +119,8 @@ export default function ProductDetailPage() {
             </span>
             <span
               style={{
-                background: product.inStock ? '#ECFDF5' : '#FEE2E2',
+                background: product.inStock ? 'rgba(236, 253, 245, 0.85)' : 'rgba(254, 226, 226, 0.85)',
+                border: '1px solid rgba(255,255,255,0.9)',
                 color: product.inStock ? '#047857' : '#B91C1C',
                 padding: '4px 10px',
                 borderRadius: 999,
@@ -112,7 +133,7 @@ export default function ProductDetailPage() {
           </div>
 
           <h1 style={{ margin: '0 0 6px', fontSize: 24, fontWeight: 900 }}>{product.name}</h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#64748B', marginBottom: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#475569', marginBottom: 14 }}>
             <span>{product.unit}</span>
             <span>•</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#D97706', fontWeight: 700 }}>
@@ -125,13 +146,13 @@ export default function ProductDetailPage() {
               Rp{product.price.toLocaleString('id-ID')}
             </span>
             {product.originalPrice && (
-              <span style={{ fontSize: 15, color: '#94A3B8', textDecoration: 'line-through' }}>
+              <span style={{ fontSize: 15, color: '#64748B', textDecoration: 'line-through' }}>
                 Rp{product.originalPrice.toLocaleString('id-ID')}
               </span>
             )}
           </div>
 
-          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#334155', lineHeight: 1.6 }}>
+          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#1E293B', lineHeight: 1.6 }}>
             {product.description}
           </p>
 
@@ -141,10 +162,11 @@ export default function ProductDetailPage() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                background: '#ECFDF5',
+                background: 'rgba(236, 253, 245, 0.85)',
+                border: '1px solid rgba(255,255,255,0.9)',
                 color: '#047857',
                 padding: '8px 12px',
-                borderRadius: 10,
+                borderRadius: 12,
                 fontSize: 12.5,
                 fontWeight: 700,
                 marginBottom: 18,
@@ -156,32 +178,17 @@ export default function ProductDetailPage() {
 
           {product.inStock ? (
             <div>
-              <button
-                type="button"
-                onClick={() => addToCart(product.id, 1)}
-                style={{
-                  background: '#1A43BF',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: 12,
-                  padding: '13px 22px',
-                  fontWeight: 800,
-                  fontSize: 14.5,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
+              <AddBtn type="button" onClick={() => addToCart(product.id, 1)}>
                 <Plus size={18} /> Tambah ke Keranjang
-              </button>
+              </AddBtn>
             </div>
           ) : (
             <div
               style={{
-                background: '#FFF7ED',
-                border: '1px solid #FDBA74',
-                borderRadius: 14,
+                background: 'rgba(255, 247, 237, 0.78)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid rgba(253, 186, 116, 0.85)',
+                borderRadius: 16,
                 padding: 16,
               }}
             >
@@ -193,8 +200,9 @@ export default function ProductDetailPage() {
                   <div
                     key={sub.id}
                     style={{
-                      background: '#FFFFFF',
-                      borderRadius: 10,
+                      background: 'rgba(255,255,255,0.82)',
+                      border: '1px solid rgba(255,255,255,0.95)',
+                      borderRadius: 12,
                       padding: 12,
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -213,10 +221,10 @@ export default function ProductDetailPage() {
                       type="button"
                       onClick={() => addToCart(sub.id, 1)}
                       style={{
-                        background: '#1A43BF',
+                        background: 'rgba(26, 67, 191, 0.92)',
                         color: '#FFFFFF',
                         border: 'none',
-                        borderRadius: 9,
+                        borderRadius: 10,
                         padding: '8px 14px',
                         fontWeight: 700,
                         fontSize: 12.5,
@@ -246,29 +254,29 @@ export default function ProductDetailPage() {
         </section>
       )}
 
-      <section style={{ background: '#FFFFFF', borderRadius: 18, padding: 20, border: '1px solid #E2E8F0' }}>
+      <ReviewCard>
         <h2 style={{ margin: '0 0 12px', fontSize: 17, fontWeight: 800 }}>
           Ulasan Pembeli ({productReviews.length})
         </h2>
         {productReviews.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 13.5, color: '#64748B' }}>
+          <p style={{ margin: 0, fontSize: 13.5, color: '#475569' }}>
             Belum ada ulasan untuk produk ini. Pesan dan tulis ulasan untuk mendapat +50 Poin!
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {productReviews.map((r) => (
-              <div key={r.id} style={{ borderBottom: '1px solid #F1F5F9', paddingBottom: 10 }}>
+              <div key={r.id} style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.25)', paddingBottom: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 700 }}>
                   <span>{r.userName}</span>
                   <span style={{ color: '#D97706' }}>{'★'.repeat(r.rating)}</span>
                 </div>
-                <p style={{ margin: '4px 0 2px', fontSize: 13.5, color: '#334155' }}>{r.comment}</p>
-                <span style={{ fontSize: 11.5, color: '#94A3B8' }}>{r.createdAt}</span>
+                <p style={{ margin: '4px 0 2px', fontSize: 13.5, color: '#1E293B' }}>{r.comment}</p>
+                <span style={{ fontSize: 11.5, color: '#64748B' }}>{r.createdAt}</span>
               </div>
             ))}
           </div>
         )}
-      </section>
+      </ReviewCard>
     </Container>
   );
 }

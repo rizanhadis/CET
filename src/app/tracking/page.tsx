@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { computePredictiveEta } from '@/lib/aiEngine';
+import { glassCard, glassPrimaryBtn } from '@/lib/glassStyles';
 import { OrderStatus } from '@/types';
 import TrackingMap from '@/components/TrackingMap';
 
@@ -35,11 +36,25 @@ const Layout = styled.div`
 `;
 
 const Card = styled.div`
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
+  ${glassCard}
+  border-radius: 22px;
   padding: 18px;
   margin-bottom: 16px;
+`;
+
+const CourierBtn = styled.button`
+  ${glassPrimaryBtn}
+  flex: 1;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 `;
 
 const STATUS_FLOW: OrderStatus[] = [
@@ -96,7 +111,7 @@ function TrackingContent() {
           <h1 style={{ margin: '0 0 4px', fontSize: 23, fontWeight: 900 }}>
             Pantau Pesanan Secara Langsung
           </h1>
-          <p style={{ margin: 0, fontSize: 13.5, color: '#64748B' }}>
+          <p style={{ margin: 0, fontSize: 13.5, color: '#475569' }}>
             Predictive AI menghitung estimasi tiba dari jarak, antrean gudang, dan kondisi lalu lintas.
           </p>
         </div>
@@ -105,8 +120,10 @@ function TrackingContent() {
           onChange={(e) => setSelectedOrderId(e.target.value)}
           style={{
             padding: '9px 12px',
-            borderRadius: 10,
-            border: '1px solid #CBD5E1',
+            borderRadius: 12,
+            background: 'rgba(255,255,255,0.75)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255,255,255,0.9)',
             fontWeight: 700,
             fontSize: 13,
           }}
@@ -131,7 +148,7 @@ function TrackingContent() {
           </Card>
 
           {prediction.isDelayed && order.status !== 'Dibatalkan' && order.status !== 'Selesai' && (
-            <Card style={{ background: '#FFFBEB', borderColor: '#F59E0B' }}>
+            <Card style={{ background: 'rgba(255, 251, 235, 0.78)', borderColor: 'rgba(245, 158, 11, 0.7)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 900, color: '#B45309', marginBottom: 6 }}>
                 <AlertTriangle size={18} /> Peringatan Dini Predictive AI: Potensi Terlambat
               </div>
@@ -139,7 +156,7 @@ function TrackingContent() {
                 {prediction.delayReason} Anda memegang kendali penuh:
               </p>
               {order.compensationVoucherGranted ? (
-                <div style={{ background: '#ECFDF5', color: '#047857', padding: 10, borderRadius: 10, fontWeight: 700, fontSize: 13 }}>
+                <div style={{ background: 'rgba(236, 253, 245, 0.85)', color: '#047857', padding: 10, borderRadius: 12, fontWeight: 700, fontSize: 13 }}>
                   ✓ Anda memilih menunggu. Kompensasi +10.000 Poin telah ditambahkan ke akun Anda!
                 </div>
               ) : (
@@ -148,10 +165,10 @@ function TrackingContent() {
                     type="button"
                     onClick={() => grantDelayCompensation(order.id)}
                     style={{
-                      background: '#1A43BF',
+                      background: 'rgba(26, 67, 191, 0.92)',
                       color: '#FFFFFF',
                       border: 'none',
-                      borderRadius: 10,
+                      borderRadius: 12,
                       padding: '10px 14px',
                       fontWeight: 700,
                       fontSize: 13,
@@ -164,10 +181,10 @@ function TrackingContent() {
                     type="button"
                     onClick={() => cancelDelayedOrder(order.id)}
                     style={{
-                      background: '#FEE2E2',
+                      background: 'rgba(254, 226, 226, 0.85)',
                       color: '#B91C1C',
-                      border: '1px solid #FCA5A5',
-                      borderRadius: 10,
+                      border: '1px solid rgba(252, 165, 165, 0.85)',
+                      borderRadius: 12,
                       padding: '10px 14px',
                       fontWeight: 700,
                       fontSize: 13,
@@ -202,7 +219,7 @@ function TrackingContent() {
                       color: active ? '#1A43BF' : '#0F172A',
                     }}
                   >
-                    <CheckCircle2 size={18} color={done ? '#059669' : '#CBD5E1'} />
+                    <CheckCircle2 size={18} color={done ? '#059669' : '#94A3B8'} />
                     <span>{step}</span>
                   </div>
                 );
@@ -223,7 +240,7 @@ function TrackingContent() {
                 ? 'Sudah Tiba'
                 : `±${prediction.estimatedMinutes} Menit`}
             </div>
-            <div style={{ fontSize: 12.5, color: '#64748B', marginBottom: 14 }}>
+            <div style={{ fontSize: 12.5, color: '#475569', marginBottom: 14 }}>
               Akurasi Prediksi AI: <strong>{prediction.confidencePct}%</strong>
             </div>
 
@@ -232,9 +249,10 @@ function TrackingContent() {
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 gap: 8,
-                background: '#F8FAFC',
+                background: 'rgba(255, 255, 255, 0.58)',
+                border: '1px solid rgba(255, 255, 255, 0.85)',
                 padding: 12,
-                borderRadius: 12,
+                borderRadius: 14,
                 fontSize: 12.5,
                 marginBottom: 14,
               }}
@@ -257,7 +275,7 @@ function TrackingContent() {
               </div>
             </div>
 
-            <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 12, marginBottom: 14 }}>
+            <div style={{ borderTop: '1px solid rgba(148, 163, 184, 0.28)', paddingTop: 12, marginBottom: 14 }}>
               <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>
                 Simulasi Demo (Kurir &amp; Kondisi)
               </div>
@@ -272,10 +290,10 @@ function TrackingContent() {
                   }
                   style={{
                     flex: 1,
-                    background: order.delayMode === 'delayed' ? '#FEF3C7' : '#F1F5F9',
+                    background: order.delayMode === 'delayed' ? 'rgba(254, 243, 199, 0.85)' : 'rgba(255, 255, 255, 0.72)',
                     color: '#0F172A',
-                    border: '1px solid #CBD5E1',
-                    borderRadius: 10,
+                    border: '1px solid rgba(255, 255, 255, 0.9)',
+                    borderRadius: 12,
                     padding: '8px 10px',
                     fontSize: 12,
                     fontWeight: 700,
@@ -289,28 +307,13 @@ function TrackingContent() {
                   <ShieldAlert size={14} />
                   {order.delayMode === 'delayed' ? 'Mode: Terlambat' : 'Simulasi Terlambat'}
                 </button>
-                <button
+                <CourierBtn
                   type="button"
                   onClick={advanceCourier}
                   disabled={order.status === 'Selesai' || order.status === 'Dibatalkan'}
-                  style={{
-                    flex: 1,
-                    background: '#1A43BF',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    borderRadius: 10,
-                    padding: '8px 10px',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 5,
-                  }}
                 >
                   <Bike size={14} /> Majukan Kurir
-                </button>
+                </CourierBtn>
               </div>
             </div>
 
@@ -318,10 +321,10 @@ function TrackingContent() {
               href={`/help?orderId=${order.id}`}
               style={{
                 width: '100%',
-                background: '#EFF6FF',
+                background: 'rgba(239, 246, 255, 0.8)',
                 color: '#1A43BF',
-                border: '1px solid #BFDBFE',
-                borderRadius: 12,
+                border: '1px solid rgba(191, 219, 254, 0.9)',
+                borderRadius: 14,
                 padding: '11px 14px',
                 textDecoration: 'none',
                 fontWeight: 800,
@@ -348,7 +351,7 @@ function TrackingContent() {
                   justifyContent: 'space-between',
                   fontSize: 13,
                   padding: '6px 0',
-                  borderBottom: '1px solid #F1F5F9',
+                  borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
                 }}
               >
                 <span>

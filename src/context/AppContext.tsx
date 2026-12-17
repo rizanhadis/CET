@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   Badge,
   CartItem,
@@ -472,11 +472,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const markSearchMissionDone = () => {
-    setMissions((prev) =>
-      prev.map((m) => (m.id === 'm-ai-search' ? { ...m, progress: m.target } : m))
-    );
-  };
+  const markSearchMissionDone = useCallback(() => {
+    setMissions((prev) => {
+      const target = prev.find((m) => m.id === 'm-ai-search');
+      if (!target || target.progress >= target.target) {
+        return prev;
+      }
+      return prev.map((m) => (m.id === 'm-ai-search' ? { ...m, progress: m.target } : m));
+    });
+  }, []);
 
   const simulateOutOfStockInCart = () => {
     setProducts((prev) =>

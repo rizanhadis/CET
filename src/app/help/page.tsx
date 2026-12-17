@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { generateChatbotReply } from '@/lib/aiEngine';
+import { glassCard, glassPrimaryBtn } from '@/lib/glassStyles';
 import { ChatMessage, RefundDestination } from '@/types';
 
 const Container = styled.div`
@@ -32,9 +33,8 @@ const Layout = styled.div`
 `;
 
 const Card = styled.div`
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
+  ${glassCard}
+  border-radius: 22px;
   padding: 18px;
   margin-bottom: 16px;
 `;
@@ -42,14 +42,24 @@ const Card = styled.div`
 const ChatWindow = styled.div`
   height: 360px;
   overflow-y: auto;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-bottom: 12px;
+`;
+
+const SubmitBtn = styled.button`
+  ${glassPrimaryBtn}
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-weight: 800;
+  cursor: pointer;
 `;
 
 function HelpContent() {
@@ -74,7 +84,6 @@ function HelpContent() {
   const [input, setInput] = useState('');
   const [hasPhoto, setHasPhoto] = useState(false);
 
-  // Refund form state
   const [destination, setDestination] = useState<RefundDestination>('Rekening Bank (BCA / Mandiri)');
   const [accountDetail, setAccountDetail] = useState('BCA 5210-8899-11 a.n. Dinda Larasati');
   const [refundAmount, setRefundAmount] = useState(10000);
@@ -135,7 +144,7 @@ function HelpContent() {
         <h1 style={{ margin: '0 0 4px', fontSize: 23, fontWeight: 900 }}>
           Pusat Bantuan • AI Chatbot &amp; Refund Transparan
         </h1>
-        <p style={{ margin: 0, fontSize: 13.5, color: '#64748B' }}>
+        <p style={{ margin: 0, fontSize: 13.5, color: '#475569' }}>
           Laporkan kendala kapan saja, lampirkan foto, dan pilih tujuan pengembalian dana (Rekening Bank, QRIS/Dompet Digital, atau Saldo Astro).
         </p>
       </div>
@@ -151,8 +160,9 @@ function HelpContent() {
               onChange={(e) => setSelectedOrderId(e.target.value)}
               style={{
                 padding: '7px 10px',
-                borderRadius: 9,
-                border: '1px solid #CBD5E1',
+                borderRadius: 10,
+                background: 'rgba(255,255,255,0.8)',
+                border: '1px solid rgba(255,255,255,0.9)',
                 fontSize: 12.5,
                 fontWeight: 700,
               }}
@@ -175,16 +185,18 @@ function HelpContent() {
                     alignSelf: isUser ? 'flex-end' : 'flex-start',
                     maxWidth: '84%',
                     background: isUser
-                      ? '#1A43BF'
+                      ? 'linear-gradient(135deg, rgba(26, 67, 191, 0.92), rgba(37, 99, 235, 0.88))'
                       : m.sender === 'cs'
-                      ? '#ECFDF5'
-                      : '#FFFFFF',
+                      ? 'rgba(236, 253, 245, 0.85)'
+                      : 'rgba(255, 255, 255, 0.85)',
+                    backdropFilter: 'blur(12px)',
                     color: isUser ? '#FFFFFF' : '#0F172A',
-                    border: isUser ? 'none' : '1px solid #E2E8F0',
-                    borderRadius: 14,
+                    border: '1px solid rgba(255,255,255,0.85)',
+                    borderRadius: 16,
                     padding: '10px 13px',
                     fontSize: 13.5,
                     lineHeight: 1.5,
+                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.05)',
                   }}
                 >
                   {!isUser && (
@@ -195,7 +207,7 @@ function HelpContent() {
                   {m.hasPhoto && (
                     <div
                       style={{
-                        background: 'rgba(255,255,255,0.2)',
+                        background: 'rgba(255,255,255,0.22)',
                         borderRadius: 8,
                         padding: '4px 8px',
                         fontSize: 11.5,
@@ -223,9 +235,9 @@ function HelpContent() {
                 type="button"
                 onClick={() => sendMessage(chip.text, chip.photo)}
                 style={{
-                  background: '#EFF6FF',
+                  background: 'rgba(239, 246, 255, 0.8)',
                   color: '#1E3A8A',
-                  border: '1px solid #BFDBFE',
+                  border: '1px solid rgba(191, 219, 254, 0.9)',
                   borderRadius: 999,
                   padding: '6px 11px',
                   fontSize: 12,
@@ -250,10 +262,10 @@ function HelpContent() {
               onClick={() => setHasPhoto((p) => !p)}
               title="Lampirkan foto bukti"
               style={{
-                background: hasPhoto ? '#ECFDF5' : '#F1F5F9',
+                background: hasPhoto ? 'rgba(236, 253, 245, 0.88)' : 'rgba(255, 255, 255, 0.72)',
                 color: hasPhoto ? '#059669' : '#475569',
-                border: `1px solid ${hasPhoto ? '#6EE7B7' : '#CBD5E1'}`,
-                borderRadius: 10,
+                border: `1px solid ${hasPhoto ? '#6EE7B7' : 'rgba(203, 213, 225, 0.85)'}`,
+                borderRadius: 12,
                 padding: '10px 12px',
                 cursor: 'pointer',
                 display: 'flex',
@@ -272,18 +284,19 @@ function HelpContent() {
               style={{
                 flex: 1,
                 padding: '10px 12px',
-                borderRadius: 10,
-                border: '1px solid #CBD5E1',
+                borderRadius: 12,
+                background: 'rgba(255,255,255,0.78)',
+                border: '1px solid rgba(203, 213, 225, 0.85)',
                 fontSize: 13.5,
               }}
             />
             <button
               type="submit"
               style={{
-                background: '#1A43BF',
+                background: 'rgba(26, 67, 191, 0.92)',
                 color: '#FFFFFF',
                 border: 'none',
-                borderRadius: 10,
+                borderRadius: 12,
                 padding: '10px 14px',
                 fontWeight: 800,
                 cursor: 'pointer',
@@ -305,11 +318,11 @@ function HelpContent() {
             {submittedBanner && (
               <div
                 style={{
-                  background: '#ECFDF5',
+                  background: 'rgba(236, 253, 245, 0.88)',
                   border: '1px solid #6EE7B7',
                   color: '#047857',
                   padding: 10,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   fontSize: 12.5,
                   fontWeight: 700,
                   marginBottom: 12,
@@ -326,7 +339,7 @@ function HelpContent() {
                 <input
                   value={refundItem}
                   onChange={(e) => setRefundItem(e.target.value)}
-                  style={{ width: '100%', padding: 9, borderRadius: 9, border: '1px solid #CBD5E1', marginTop: 4 }}
+                  style={{ width: '100%', padding: 9, borderRadius: 10, background: 'rgba(255,255,255,0.78)', border: '1px solid rgba(203, 213, 225, 0.85)', marginTop: 4 }}
                   required
                 />
               </div>
@@ -336,7 +349,7 @@ function HelpContent() {
                   type="number"
                   value={refundAmount}
                   onChange={(e) => setRefundAmount(Number(e.target.value))}
-                  style={{ width: '100%', padding: 9, borderRadius: 9, border: '1px solid #CBD5E1', marginTop: 4 }}
+                  style={{ width: '100%', padding: 9, borderRadius: 10, background: 'rgba(255,255,255,0.78)', border: '1px solid rgba(203, 213, 225, 0.85)', marginTop: 4 }}
                   required
                 />
               </div>
@@ -359,9 +372,9 @@ function HelpContent() {
                         alignItems: 'center',
                         gap: 8,
                         padding: '8px 10px',
-                        borderRadius: 9,
-                        border: `1px solid ${destination === dest ? '#1A43BF' : '#E2E8F0'}`,
-                        background: destination === dest ? '#EFF6FF' : '#FFFFFF',
+                        borderRadius: 10,
+                        border: `1px solid ${destination === dest ? '#1A43BF' : 'rgba(255,255,255,0.85)'}`,
+                        background: destination === dest ? 'rgba(239, 246, 255, 0.82)' : 'rgba(255,255,255,0.58)',
                         fontSize: 12.5,
                         fontWeight: 700,
                         cursor: 'pointer',
@@ -385,24 +398,11 @@ function HelpContent() {
                 <input
                   value={accountDetail}
                   onChange={(e) => setAccountDetail(e.target.value)}
-                  style={{ width: '100%', padding: 9, borderRadius: 9, border: '1px solid #CBD5E1', marginTop: 4 }}
+                  style={{ width: '100%', padding: 9, borderRadius: 10, background: 'rgba(255,255,255,0.78)', border: '1px solid rgba(203, 213, 225, 0.85)', marginTop: 4 }}
                   required
                 />
               </div>
-              <button
-                type="submit"
-                style={{
-                  background: '#1A43BF',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: 10,
-                  padding: '11px 14px',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                }}
-              >
-                Ajukan Refund Sekarang
-              </button>
+              <SubmitBtn type="submit">Ajukan Refund Sekarang</SubmitBtn>
             </form>
           </Card>
 
@@ -411,7 +411,7 @@ function HelpContent() {
               <Headphones size={17} color="#1A43BF" /> Status Tiket Refund ({refundTickets.length})
             </h2>
             {refundTickets.length === 0 ? (
-              <p style={{ margin: 0, fontSize: 13, color: '#64748B' }}>
+              <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
                 Belum ada tiket refund. Ajukan lewat form di atas untuk melihat pelacakan status secara real-time.
               </p>
             ) : (
@@ -420,8 +420,9 @@ function HelpContent() {
                   <div
                     key={t.id}
                     style={{
-                      border: '1px solid #E2E8F0',
-                      borderRadius: 10,
+                      background: 'rgba(255,255,255,0.62)',
+                      border: '1px solid rgba(255,255,255,0.9)',
+                      borderRadius: 12,
                       padding: 10,
                       fontSize: 12.5,
                     }}
@@ -430,10 +431,10 @@ function HelpContent() {
                       <span>{t.id} • {t.orderId}</span>
                       <span style={{ color: '#059669' }}>{t.status}</span>
                     </div>
-                    <div style={{ color: '#334155', marginTop: 3 }}>
+                    <div style={{ color: '#1E293B', marginTop: 3 }}>
                       {t.itemName} — Rp{t.amount.toLocaleString('id-ID')}
                     </div>
-                    <div style={{ color: '#64748B', fontSize: 11.5, marginTop: 2 }}>
+                    <div style={{ color: '#475569', fontSize: 11.5, marginTop: 2 }}>
                       Tujuan: {t.destination} ({t.accountDetail})
                     </div>
                   </div>
