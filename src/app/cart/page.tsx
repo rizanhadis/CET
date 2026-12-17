@@ -1,0 +1,571 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import styled from '@emotion/styled';
+import {
+  ShoppingBag,
+  Sparkles,
+  AlertTriangle,
+  CheckCircle2,
+  CreditCard,
+  MapPin,
+  Plus,
+  Minus,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
+import { useApp } from '@/context/AppContext';
+import { getSubstitutes } from '@/lib/aiEngine';
+import { PaymentMethod } from '@/types';
+
+const Container = styled.div`
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px;
+`;
+
+const Layout = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  @media (min-width: 860px) {
+    grid-template-columns: 1.45fr 1fr;
+    align-items: start;
+  }
+`;
+
+const Card = styled.div`
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 16px;
+`;
+
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+`;
+
+const ModalBox = styled.div`
+  background: #ffffff;
+  border-radius: 20px;
+  max-width: 420px;
+  width: 100%;
+  padding: 24px;
+  text-align: center;
+`;
+
+export default function CartPage() {
+  const router = useRouter();
+  const {
+    cart,
+    products,
+    selectedArea,
+    addressDetail,
+    setAddressDetail,
+    user,
+    setAuthModalOpen,
+    updateCartQty,
+    swapCartItem,
+    vouchers,
+    activeVoucherId,
+    setActiveVoucherId,
+    usePoints,
+    setUsePoints,
+    placeOrder,
+    simulateOutOfStockInCart,
+  } = useApp();
+
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('QRIS');
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  const detailedItems = cart
+    .map((c) => ({
+      cartItem: c,
+      product: products.find((p) => p.id === c.productId),
+    }))
+    .filter((x): x is { cartItem: typeof x.cartItem; product: NonNullable<typeof x.product> } =>
+      Boolean(x.product)
+    );
+
+  const outOfStockItems = detailedItems.filter((x) => !x.product.inStock);
+  const inStockItems = detailedItems.filter((x) => x.product.inStock);
+
+  const subtotal = inStockItems.reduce(
+    (sum, x) => sum + x.product.price * x.cartItem.quantity,
+    0
+  );
+  const rawDeliveryFee = subtotal >= 30000 || subtotal === 0 ? 0 : 12000;
+  const selectedVoucher = vouchers.find((v) => v.id === activeVoucherId && v.unlocked);
+  const voucherDiscount =
+    selectedVoucher && subtotal >= selectedVoucher.minSpend
+      ? selectedVoucher.id === 'v-ongkir'
+        ? rawDeliveryFee
+        : selectedVoucher.discountAmount
+      : 0;
+
+  const pointsApplied =
+    usePoints && user.isLoggedIn
+      ? Math.min(user.points, Math.max(0, subtotal - voucherDiscount))
+      : 0;
+  const total = Math.max(0, subtotal + rawDeliveryFee - voucherDiscount - pointsApplied);
+
+  const handleCheckoutClick = () => {
+    if (!user.isLoggedIn) {
+      setAuthModalOpen(true);
+      return;
+    }
+    if (!selectedArea.covered || outOfStockItems.length > 0 || inStockItems.length === 0) {
+      return;
+    }
+    setPaymentError(null);
+    setPaymentModalOpen(true);
+  };
+
+  const confirmPayment = () => {
+    const created = placeOrder(paymentMethod);
+    setPaymentModalOpen(false);
+    if (created) {
+      router.push(`/tracking?orderId=${created.id}`);
+    }
+  };
+
+  return (
+    <Container>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
+        <h1 style={{ margin: 0, fontSize: 23, fontWeight: 900 }}>Keranjang &amp; Checkout</h1>
+        <button
+          type="button"
+          onClick={simulateOutOfStockInCart}
+          style={{
+            background: '#FFF7ED',
+            color: '#C2410C',
+            border: '1px solid #FDBA74',
+            borderRadius: 10,
+            padding: '7px 12px',
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          Simulasikan 1 Item Stok Habis (Demo AI)
+        </button>
+      </div>
+
+      {detailedItems.length === 0 ? (
+        <Card style={{ textAlign: 'center', padding: 40 }}>
+          <ShoppingBag size={40} color="#94A3B8" style={{ marginBottom: 10 }} />
+          <div style={{ fontSize: 17, fontWeight: 800, marginBottom: 6 }}>Keranjang Anda masih kosong</div>
+          <p style={{ margin: '0 0 16px', fontSize: 13.5, color: '#64748B' }}>
+            Mulai cari bahan masak segar atau camilan lembur dengan AI Search.
+          </p>
+          <Link
+            href="/search?q=bahan+sup+ayam"
+            style={{
+              display: 'inline-block',
+              background: '#1A43BF',
+              color: '#FFFFFF',
+              padding: '11px 18px',
+              borderRadius: 12,
+              textDecoration: 'none',
+              fontWeight: 800,
+              fontSize: 13.5,
+            }}
+          >
+            Cari &ldquo;bahan sup ayam&rdquo; Sekarang
+          </Link>
+        </Card>
+      ) : (
+        <Layout>
+          <div>
+            <Card>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, marginBottom: 10 }}>
+                <MapPin size={17} color="#1A43BF" /> Tujuan Pengiriman ({selectedArea.darkStore})
+              </div>
+              {!selectedArea.covered && (
+                <div
+                  style={{
+                    background: '#FEE2E2',
+                    color: '#B91C1C',
+                    padding: 10,
+                    borderRadius: 10,
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    marginBottom: 10,
+                  }}
+                >
+                  Area {selectedArea.name} belum terjangkau. Ubah area di header ke wilayah Jabodetabek.
+                </div>
+              )}
+              <textarea
+                rows={2}
+                value={addressDetail}
+                onChange={(e) => setAddressDetail(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: 10,
+                  borderRadius: 10,
+                  border: '1px solid #CBD5E1',
+                  fontSize: 13.5,
+                }}
+              />
+            </Card>
+
+            {outOfStockItems.length > 0 && (
+              <Card style={{ borderColor: '#FDBA74', background: '#FFF7ED' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#C2410C', marginBottom: 10 }}>
+                  <AlertTriangle size={17} /> Ada Produk Stok Habis — Pilih Pengganti AI
+                </div>
+                {outOfStockItems.map(({ product }) => {
+                  const subs = getSubstitutes(product, products);
+                  return (
+                    <div key={product.id} style={{ background: '#FFFFFF', borderRadius: 12, padding: 12, marginBottom: 8 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                        <span style={{ fontWeight: 800, fontSize: 13.5, color: '#B91C1C' }}>
+                          {product.name} (Habis)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateCartQty(product.id, 0)}
+                          style={{ border: 'none', background: 'transparent', color: '#64748B', fontSize: 12, cursor: 'pointer' }}
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        {subs.map(({ product: sub }) => (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            onClick={() => swapCartItem(product.id, sub.id)}
+                            style={{
+                              background: '#EFF6FF',
+                              border: '1px solid #93C5FD',
+                              color: '#1E3A8A',
+                              borderRadius: 9,
+                              padding: '7px 11px',
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                            }}
+                          >
+                            <Sparkles size={13} /> Ganti ke {sub.name} (Rp{sub.price.toLocaleString('id-ID')})
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </Card>
+            )}
+
+            <Card>
+              <h2 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>
+                Daftar Belanja ({inStockItems.length} item tersedia)
+              </h2>
+              {inStockItems.map(({ cartItem, product }) => (
+                <div
+                  key={product.id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 0',
+                    borderBottom: '1px solid #F1F5F9',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>{product.name}</div>
+                    <div style={{ fontSize: 12, color: '#64748B' }}>
+                      {product.unit} • Rp{product.price.toLocaleString('id-ID')}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => updateCartQty(product.id, cartItem.quantity - 1)}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 8,
+                        border: '1px solid #CBD5E1',
+                        background: '#FFF',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {cartItem.quantity === 1 ? <Trash2 size={13} /> : <Minus size={13} />}
+                    </button>
+                    <span style={{ fontWeight: 800, minWidth: 18, textAlign: 'center' }}>
+                      {cartItem.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateCartQty(product.id, cartItem.quantity + 1)}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 8,
+                        border: 'none',
+                        background: '#1A43BF',
+                        color: '#FFF',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Plus size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </Card>
+          </div>
+
+          <div>
+            <Card>
+              <h2 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>Voucher &amp; Astro Poin</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
+                {vouchers
+                  .filter((v) => v.unlocked)
+                  .map((v) => {
+                    const eligible = subtotal >= v.minSpend;
+                    const active = activeVoucherId === v.id;
+                    return (
+                      <label
+                        key={v.id}
+                        style={{
+                          border: `1px solid ${active ? '#1A43BF' : '#E2E8F0'}`,
+                          background: active ? '#EFF6FF' : '#FFFFFF',
+                          borderRadius: 10,
+                          padding: 10,
+                          cursor: eligible ? 'pointer' : 'not-allowed',
+                          opacity: eligible ? 1 : 0.55,
+                          display: 'flex',
+                          gap: 8,
+                          alignItems: 'flex-start',
+                        }}
+                      >
+                        <input
+                          type="radio"
+                          name="voucher"
+                          checked={active}
+                          disabled={!eligible}
+                          onChange={() => setActiveVoucherId(v.id)}
+                        />
+                        <div style={{ fontSize: 12.5 }}>
+                          <div style={{ fontWeight: 800 }}>{v.title}</div>
+                          <div style={{ color: '#64748B', fontSize: 11.5 }}>{v.categoryRule}</div>
+                        </div>
+                      </label>
+                    );
+                  })}
+              </div>
+
+              {user.isLoggedIn && (
+                <label
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    background: '#FEFCE8',
+                    border: '1px solid #FDE047',
+                    borderRadius: 10,
+                    padding: 10,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>Gunakan Astro Poin ({user.points.toLocaleString('id-ID')} Poin)</span>
+                  <input
+                    type="checkbox"
+                    checked={usePoints}
+                    onChange={(e) => setUsePoints(e.target.checked)}
+                  />
+                </label>
+              )}
+            </Card>
+
+            <Card>
+              <h2 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>Metode Pembayaran</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 16 }}>
+                {(['QRIS', 'GoPay', 'OVO', 'Virtual Account BCA'] as PaymentMethod[]).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setPaymentMethod(m)}
+                    style={{
+                      padding: '10px 8px',
+                      borderRadius: 10,
+                      border: `2px solid ${paymentMethod === m ? '#1A43BF' : '#E2E8F0'}`,
+                      background: paymentMethod === m ? '#EFF6FF' : '#FFFFFF',
+                      fontWeight: 700,
+                      fontSize: 12.5,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ fontSize: 13.5, display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Subtotal Produk</span>
+                  <span>Rp{subtotal.toLocaleString('id-ID')}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Ongkos Kirim (15 Menit)</span>
+                  <span>{rawDeliveryFee === 0 ? 'Gratis' : `Rp${rawDeliveryFee.toLocaleString('id-ID')}`}</span>
+                </div>
+                {voucherDiscount > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#059669' }}>
+                    <span>Diskon Voucher</span>
+                    <span>-Rp{voucherDiscount.toLocaleString('id-ID')}</span>
+                  </div>
+                )}
+                {pointsApplied > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#059669' }}>
+                    <span>Potongan Astro Poin</span>
+                    <span>-Rp{pointsApplied.toLocaleString('id-ID')}</span>
+                  </div>
+                )}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    borderTop: '1px solid #E2E8F0',
+                    paddingTop: 10,
+                    fontWeight: 900,
+                    fontSize: 16,
+                    color: '#1A43BF',
+                  }}
+                >
+                  <span>Total Bayar</span>
+                  <span>Rp{total.toLocaleString('id-ID')}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCheckoutClick}
+                disabled={!selectedArea.covered || outOfStockItems.length > 0 || inStockItems.length === 0}
+                style={{
+                  width: '100%',
+                  background:
+                    !selectedArea.covered || outOfStockItems.length > 0 || inStockItems.length === 0
+                      ? '#94A3B8'
+                      : '#1A43BF',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: 12,
+                  padding: '13px 16px',
+                  fontWeight: 800,
+                  fontSize: 14.5,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                }}
+              >
+                <CreditCard size={18} />
+                {user.isLoggedIn ? `Bayar Sekarang (${paymentMethod})` : 'Masuk untuk Checkout'}
+              </button>
+            </Card>
+          </div>
+        </Layout>
+      )}
+
+      {paymentModalOpen && (
+        <ModalOverlay onClick={() => setPaymentModalOpen(false)}>
+          <ModalBox onClick={(e) => e.stopPropagation()}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: '#1A43BF', marginBottom: 6 }}>
+              PAYMENT GATEWAY SANDBOX • {paymentMethod}
+            </div>
+            <h3 style={{ margin: '0 0 8px', fontSize: 20 }}>
+              Total: Rp{total.toLocaleString('id-ID')}
+            </h3>
+            <p style={{ margin: '0 0 16px', fontSize: 13, color: '#64748B' }}>
+              Konfirmasi pembayaran untuk mengirim pesanan ke {selectedArea.darkStore}.
+            </p>
+
+            {paymentError && (
+              <div
+                style={{
+                  background: '#FEE2E2',
+                  color: '#B91C1C',
+                  padding: 10,
+                  borderRadius: 10,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  marginBottom: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  textAlign: 'left',
+                }}
+              >
+                <XCircle size={16} /> {paymentError}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button
+                type="button"
+                onClick={confirmPayment}
+                style={{
+                  background: '#059669',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: 12,
+                  padding: '12px 16px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                }}
+              >
+                <CheckCircle2 size={17} /> Konfirmasi Pembayaran Berhasil
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setPaymentError(
+                    'Pembayaran gagal diproses oleh penyedia. Silakan coba lagi atau pilih metode lain (misal GoPay / Virtual Account).'
+                  )
+                }
+                style={{
+                  background: '#F1F5F9',
+                  color: '#475569',
+                  border: 'none',
+                  borderRadius: 12,
+                  padding: '10px 16px',
+                  fontWeight: 700,
+                  fontSize: 12.5,
+                  cursor: 'pointer',
+                }}
+              >
+                Simulasi Pembayaran Gagal (Uji Alur Alternatif)
+              </button>
+            </div>
+          </ModalBox>
+        </ModalOverlay>
+      )}
+    </Container>
+  );
+}
