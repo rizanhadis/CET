@@ -4,12 +4,11 @@ import EmotionRegistry from '@/lib/EmotionRegistry';
 import { AppProvider } from '@/context/AppContext';
 import Navbar from '@/components/Navbar';
 import AuthModal from '@/components/AuthModal';
-import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'ASTRO • Belanja Kebutuhan Harian 15 Menit Sampai',
   description:
-    'Prototipe website Astro (PT Astro Technologies Indonesia) dengan AI Semantic Search, Predictive AI Tracking, AI CS Chatbot, dan Gamification Rewards.',
+    'Prototipe aplikasi mobile-web Astro (PT Astro Technologies Indonesia) dengan desain Liquid Glass, AI Semantic Search, Predictive AI Tracking, AI CS Chatbot, dan Gamification Rewards.',
 };
 
 export default function RootLayout({
@@ -22,10 +21,24 @@ export default function RootLayout({
       <body>
         <EmotionRegistry>
           <AppProvider>
-            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <div
+              style={{
+                maxWidth: 480,
+                width: '100%',
+                minHeight: '100dvh',
+                margin: '0 auto',
+                background: 'linear-gradient(180deg, #eff6ff 0%, #f5f3ff 45%, #f0f9ff 100%)',
+                borderLeft: '1px solid rgba(255, 255, 255, 0.85)',
+                borderRight: '1px solid rgba(255, 255, 255, 0.85)',
+                position: 'relative',
+                boxShadow: '0 20px 60px rgba(15, 23, 42, 0.14)',
+                display: 'flex',
+                flexDirection: 'column',
+                overflowX: 'clip',
+              }}
+            >
               <Navbar />
-              <main style={{ flex: 1, paddingBottom: 84 }}>{children}</main>
-              <Footer />
+              <main style={{ flex: 1, paddingBottom: 156 }}>{children}</main>
               <AuthModal />
             </div>
           </AppProvider>

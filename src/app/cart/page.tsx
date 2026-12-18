@@ -30,11 +30,7 @@ const Container = styled.div`
 const Layout = styled.div`
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
-  @media (min-width: 860px) {
-    grid-template-columns: 1.45fr 1fr;
-    align-items: start;
-  }
+  gap: 14px;
 `;
 
 const Card = styled.div`
@@ -104,6 +100,8 @@ export default function CartPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('QRIS');
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
 
   const detailedItems = cart
     .map((c) => ({
@@ -137,23 +135,32 @@ export default function CartPage() {
   const total = Math.max(0, subtotal + rawDeliveryFee - voucherDiscount - pointsApplied);
 
   const handleCheckoutClick = () => {
-    if (!user.isLoggedIn) {
-      setAuthModalOpen(true);
-      return;
-    }
     if (!selectedArea.covered || outOfStockItems.length > 0 || inStockItems.length === 0) {
       return;
     }
     setPaymentError(null);
+    setIsProcessing(false);
+    setPaymentSuccess(false);
     setPaymentModalOpen(true);
   };
 
   const confirmPayment = () => {
-    const created = placeOrder(paymentMethod);
-    setPaymentModalOpen(false);
-    if (created) {
-      router.push(`/tracking?orderId=${created.id}`);
-    }
+    if (isProcessing || paymentSuccess) return;
+    setPaymentError(null);
+    setIsProcessing(true);
+    setTimeout(() => {
+      const created = placeOrder(paymentMethod);
+      setIsProcessing(false);
+      if (created) {
+        setPaymentSuccess(true);
+        setTimeout(() => {
+          setPaymentModalOpen(false);
+          router.push(`/tracking?orderId=${created.id}`);
+        }, 550);
+      } else {
+        setPaymentModalOpen(false);
+      }
+    }, 800);
   };
 
   return (
@@ -391,7 +398,7 @@ export default function CartPage() {
                   })}
               </div>
 
-              {user.isLoggedIn && (
+              {user.isLoggedIn ? (
                 <label
                   style={{
                     display: 'flex',
@@ -413,6 +420,25 @@ export default function CartPage() {
                     onChange={(e) => setUsePoints(e.target.checked)}
                   />
                 </label>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    background: 'rgba(239, 246, 255, 0.8)',
+                    border: '1px solid rgba(191, 219, 254, 0.9)',
+                    borderRadius: 12,
+                    padding: '10px 12px',
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    color: '#1D63ED',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Masuk untuk pakai Astro Poin (opsional) →
+                </button>
               )}
             </Card>
 
@@ -488,7 +514,7 @@ export default function CartPage() {
                 }}
               >
                 <CreditCard size={18} />
-                {user.isLoggedIn ? `Bayar Sekarang (${paymentMethod})` : 'Masuk untuk Checkout'}
+                Bayar Sekarang ({paymentMethod})
               </PayBtn>
             </Card>
           </div>
@@ -496,17 +522,116 @@ export default function CartPage() {
       )}
 
       {paymentModalOpen && (
-        <ModalOverlay onClick={() => setPaymentModalOpen(false)}>
+        <ModalOverlay onClick={() => !isProcessing && !paymentSuccess && setPaymentModalOpen(false)}>
           <ModalBox onClick={(e) => e.stopPropagation()}>
             <div style={{ fontSize: 12, fontWeight: 800, color: '#1A43BF', marginBottom: 6 }}>
-              PAYMENT GATEWAY SANDBOX • {paymentMethod}
+              PAYMENT GATEWAY • {paymentMethod}
             </div>
-            <h3 style={{ margin: '0 0 8px', fontSize: 20 }}>
-              Total: Rp{total.toLocaleString('id-ID')}
+            <h3 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 900 }}>
+              Rp{total.toLocaleString('id-ID')}
             </h3>
-            <p style={{ margin: '0 0 16px', fontSize: 13, color: '#475569' }}>
+            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#475569' }}>
               Konfirmasi pembayaran untuk mengirim pesanan ke {selectedArea.darkStore}.
             </p>
+
+            {/* Payment Method Visual Details */}
+            {paymentMethod === 'QRIS' && (
+              <div
+                style={{
+                  background: '#FFFFFF',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: 16,
+                  padding: 12,
+                  marginBottom: 14,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <svg width="112" height="112" viewBox="0 0 100 100" aria-label="QRIS Code">
+                  <rect width="100" height="100" fill="#ffffff" rx="6" />
+                  <rect x="8" y="8" width="26" height="26" fill="none" stroke="#0f172a" strokeWidth="5" />
+                  <rect x="15" y="15" width="12" height="12" fill="#0f172a" />
+                  <rect x="66" y="8" width="26" height="26" fill="none" stroke="#0f172a" strokeWidth="5" />
+                  <rect x="73" y="15" width="12" height="12" fill="#0f172a" />
+                  <rect x="8" y="66" width="26" height="26" fill="none" stroke="#0f172a" strokeWidth="5" />
+                  <rect x="15" y="73" width="12" height="12" fill="#0f172a" />
+                  <rect x="42" y="12" width="6" height="6" fill="#0f172a" />
+                  <rect x="52" y="18" width="8" height="8" fill="#0f172a" />
+                  <rect x="42" y="28" width="10" height="6" fill="#0f172a" />
+                  <rect x="12" y="42" width="8" height="8" fill="#0f172a" />
+                  <rect x="26" y="46" width="10" height="6" fill="#0f172a" />
+                  <rect x="44" y="44" width="14" height="14" fill="#1D63ED" rx="2" />
+                  <rect x="64" y="42" width="8" height="10" fill="#0f172a" />
+                  <rect x="78" y="46" width="10" height="6" fill="#0f172a" />
+                  <rect x="44" y="66" width="8" height="8" fill="#0f172a" />
+                  <rect x="58" y="68" width="10" height="10" fill="#0f172a" />
+                  <rect x="74" y="66" width="14" height="8" fill="#0f172a" />
+                  <rect x="42" y="82" width="14" height="8" fill="#0f172a" />
+                  <rect x="66" y="82" width="22" height="8" fill="#0f172a" />
+                </svg>
+                <span style={{ fontSize: 11.5, fontWeight: 700, color: '#475569' }}>
+                  Scan QRIS atau tekan Konfirmasi di bawah
+                </span>
+              </div>
+            )}
+
+            {paymentMethod === 'Virtual Account BCA' && (
+              <div
+                style={{
+                  background: 'rgba(239, 246, 255, 0.85)',
+                  border: '1px solid rgba(191, 219, 254, 0.9)',
+                  borderRadius: 14,
+                  padding: 12,
+                  marginBottom: 14,
+                }}
+              >
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: '#475569' }}>
+                  Nomor Virtual Account BCA
+                </div>
+                <div style={{ fontSize: 18, fontWeight: 900, color: '#1E3A8A', letterSpacing: 1, marginTop: 4 }}>
+                  8801 0812 9900 1234
+                </div>
+              </div>
+            )}
+
+            {(paymentMethod === 'GoPay' || paymentMethod === 'OVO') && (
+              <div
+                style={{
+                  background: 'rgba(236, 253, 245, 0.85)',
+                  border: '1px solid rgba(167, 243, 208, 0.9)',
+                  borderRadius: 14,
+                  padding: 12,
+                  marginBottom: 14,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  color: '#065F46',
+                }}
+              >
+                Pembayaran instan via {paymentMethod} terhubung (Demo Quick-Pay).
+              </div>
+            )}
+
+            {paymentSuccess && (
+              <div
+                style={{
+                  background: 'rgba(209, 250, 229, 0.95)',
+                  color: '#047857',
+                  padding: 12,
+                  borderRadius: 12,
+                  fontSize: 13.5,
+                  fontWeight: 800,
+                  marginBottom: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                }}
+              >
+                <CheckCircle2 size={18} /> Pembayaran Berhasil! Mengalihkan ke pelacakan...
+              </div>
+            )}
 
             {paymentError && (
               <div
@@ -532,6 +657,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={confirmPayment}
+                disabled={isProcessing || paymentSuccess}
                 style={{
                   background: 'linear-gradient(135deg, #059669, #10B981)',
                   color: '#FFFFFF',
@@ -539,35 +665,43 @@ export default function CartPage() {
                   borderRadius: 14,
                   padding: '12px 16px',
                   fontWeight: 800,
-                  cursor: 'pointer',
+                  cursor: isProcessing || paymentSuccess ? 'wait' : 'pointer',
+                  opacity: isProcessing || paymentSuccess ? 0.8 : 1,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 6,
                 }}
               >
-                <CheckCircle2 size={17} /> Konfirmasi Pembayaran Berhasil
+                <CheckCircle2 size={17} />
+                {isProcessing
+                  ? 'Memproses pembayaran...'
+                  : paymentSuccess
+                    ? 'Pembayaran Berhasil!'
+                    : 'Konfirmasi Pembayaran Berhasil'}
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setPaymentError(
-                    'Pembayaran gagal diproses oleh penyedia. Silakan coba lagi atau pilih metode lain (misal GoPay / Virtual Account).'
-                  )
-                }
-                style={{
-                  background: 'rgba(241, 245, 249, 0.85)',
-                  color: '#475569',
-                  border: '1px solid rgba(203,213,225,0.8)',
-                  borderRadius: 14,
-                  padding: '10px 16px',
-                  fontWeight: 700,
-                  fontSize: 12.5,
-                  cursor: 'pointer',
-                }}
-              >
-                Simulasi Pembayaran Gagal (Uji Alur Alternatif)
-              </button>
+              {!isProcessing && !paymentSuccess && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPaymentError(
+                      'Pembayaran gagal diproses oleh penyedia. Silakan coba lagi atau pilih metode lain (misal GoPay / Virtual Account).'
+                    )
+                  }
+                  style={{
+                    background: 'rgba(241, 245, 249, 0.85)',
+                    color: '#475569',
+                    border: '1px solid rgba(203,213,225,0.8)',
+                    borderRadius: 14,
+                    padding: '10px 16px',
+                    fontWeight: 700,
+                    fontSize: 12.5,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Simulasi Pembayaran Gagal (Uji Alur Alternatif)
+                </button>
+              )}
             </div>
           </ModalBox>
         </ModalOverlay>

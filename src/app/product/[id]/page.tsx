@@ -20,14 +20,11 @@ const Container = styled.div`
 const DetailCard = styled.div`
   ${glassCard}
   border-radius: 24px;
-  padding: 24px;
+  padding: 18px;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
-  margin-bottom: 24px;
-  @media (min-width: 768px) {
-    grid-template-columns: 320px 1fr;
-  }
+  gap: 18px;
+  margin-bottom: 20px;
 `;
 
 const ReviewCard = styled.section`

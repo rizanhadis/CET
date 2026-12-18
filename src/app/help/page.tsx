@@ -25,11 +25,7 @@ const Container = styled.div`
 const Layout = styled.div`
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
-  @media (min-width: 860px) {
-    grid-template-columns: 1.45fr 1fr;
-    align-items: start;
-  }
+  gap: 14px;
 `;
 
 const Card = styled.div`
